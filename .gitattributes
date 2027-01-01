@@ -8,3 +8,4 @@
 film/bloodline.blood -text
 docs/build-*.svg text eol=lf
 .github/workflows/windows.yml text eol=lf
+assets/film/emo-mark.svg text eol=lf

@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/film/emo-mark.svg" width="54" alt=""></p>
+<p align="center"><img src="assets/bloodline.png" width="48" alt=""></p>
 
 <h1 align="center">Bloodline</h1>
 
