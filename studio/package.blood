@@ -121,6 +121,7 @@ Package {
         macos: Link { frameworks: ["AppKit","AVFoundation","IOKit"] }
     } }
     deps: [
+        Dep { name: "modelbank" }
         Dep { name: "dispatch" }
         Dep { name: "link", caps: [.Clock] }
         Dep { name: "nodecheck", caps: [.Fs] }

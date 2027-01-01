@@ -77,6 +77,7 @@ pub fn key_event(mut s:Studio,mut sh:ui.Window,mut m:Mouse,ev:ui.engine.HostEven
         else if s.library && !s.lib_source.is_empty() {s.lib_source.clear()}
         else if s.library {s.library=false}
         else if s.wide {s.wide=false}
+        else if s.show_media && s.media.models.open {media_action(mut s,mut sh,"media-sounds",0)}
         else if s.show_media && s.media.multicam.open {
             media_action(mut s,mut sh,if s.media.multicam.swap_mark!="" {"media-cam-cancel"} else {"media-cam-close"},0)
         }

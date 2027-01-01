@@ -132,7 +132,7 @@ pub fn main() -> u8 {
     provide {link.Offline,ui.WindowHost,SoundHost,FolderHost,DropHost,std.sys.Host,ui.desktop.DesktopSys,ui.desktop.Host.Live} {
         let args=std.os.args()
         if args.len()>0 && args[0]=="--version" {
-            std.sys.Stdio.write_out("Bloodline 0.9.3 (37) · Alpha · The Emonad Foundation · Blood 0.0.23 · macOS MetalRT\n") ?? ()
+            std.sys.Stdio.write_out("Bloodline 0.9.4 (38) · Blood Sound · Alpha · The Emonad Foundation · Blood 0.0.23 · macOS MetalRT\n") ?? ()
             return 0
         }
         if !enter_root() {

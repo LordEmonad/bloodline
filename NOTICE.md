@@ -21,3 +21,7 @@ Bloodline is published by **The Emonad Foundation**. The [MIT license](LICENSE) 
 | Apple developer tools and frameworks | Platform integration, rendering and signing | Installed separately under Apple's terms. |
 
 [Source pins](mac/manage/sources.blood) specify the downloads. [Staging](setup/mac_packages.blood) preserves absolute links across local Media revisions by changing a path serializer in the private editor host checkout. Generated catalogs, compiled hosts, and the modified checkout are outside the Git archive.
+
+## Blood Sound
+
+The sound browser uses synthesis code and acoustic data from [anomalyco/blood-sound at 3be3a7b](https://github.com/anomalyco/blood-sound/tree/3be3a7b7a160556f5261d4147f1c049e93038b68). See the [MIT license](studio/sounds/LICENSE) and [third-party credits](studio/sounds/THIRD-PARTY-NOTICES.md). The browser and model adapters are local changes.

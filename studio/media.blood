@@ -70,6 +70,7 @@ priv struct MediaJob {
 }
 
 pub struct Media {
+    models:SoundsPanel=SoundsPanel {}
     rtx:RtxChoice=RtxChoice {}
     review_gate:ReviewGate=ReviewGate {}
     shape:CopyShape=CopyShape {}
@@ -163,6 +164,7 @@ priv fn stop_media(id:u64) needs {std.sys.Fs} {
 pub fn media_close(mut s:Studio,mut sh:ui.Window) needs {ui.WindowHost,std.sys.Fs,SoundHost} {
     if s.media.director.pending || s.media.director.review {media_director_cancel(mut s)}
     media_stop(mut s.media.sound)
+    sound_stop_preview(mut s.media.models)
     retire_review(mut s.media)
     multicam_reset(mut s.media,mut sh)
     stop_media(s.media.pending)
@@ -473,6 +475,11 @@ pub fn media_action(mut s:Studio,mut sh:ui.Window,action:str,arg:u64)
     }
     if s.media.multicam.open && multicam_intercept(mut s,action) {return}
     s.dirty=true
+    if action.starts_with("media-sounds") {sounds_action(mut s,action,arg);return}
+    if s.media.models.open && action!="media-scrub" {
+        sound_stop_preview(mut s.media.models)
+        s.media.models.open=false
+    }
     if action=="media-director" || action=="media-precision" || action=="media-index" ||
         action=="media-scopes" || action=="media-selects" {s.media.deliver_open=false}
     if action=="media-switch-adjust" {switch_adjust(mut s,mut sh,arg);return}
@@ -1277,13 +1284,14 @@ pub fn draw_media(s:Studio,mut sh:ui.Window,mut m:Mouse,r:ui.Rect) needs {ui.Win
     let extra:f32=if s.media.autosaved {100.0} else if s.media.recovery!="" {146.0} else {0.0}
     let modes=r.x+r.w-246.0-extra
     let links=media_has_links(s.media.cut)
-    let gap:f32=if links {202.0} else {90.0}
+    let gap:f32=if links {286.0} else {174.0}
     let start=r.x+if compact {44.0} else {104.0}
     movie_path(s,mut sh,mut m,rr(start,r.y+11.0,modes-start-gap-10.0,30.0))
     if links {
         button(mut sh,mut m,rr(modes-gap,r.y+11.0,105.0,30.0),"Refresh links","media-refresh-links",0,
             s.media.links_stale,"Reload saved cuts · Picture only · Keep the playhead and selected layer")
     }
+    button(mut sh,mut m,rr(modes-174.0,r.y+11.0,78.0,30.0),"Sounds","media-sounds",0,s.media.models.open,"Browse Blood Sound instruments, drums and Foley")
     media_prompt_toggle(s.media.director,mut sh,mut m,rr(modes-90.0,r.y+11.0,84.0,30.0))
     button(mut sh,mut m,rr(modes,r.y+11.0,84.0,30.0),"Selects","media-selects",0,s.media.selects.open,"Save and find marked ranges   I / O")
     button(mut sh,mut m,rr(modes+90.0,r.y+11.0,89.0,30.0),"Multicam",if s.media.multicam.open {"media-cam-close"} else {"media-cam-open"},0,s.media.multicam.open,"Up to 8 cameras · 1–4 switch the visible tiles")
@@ -1304,6 +1312,7 @@ pub fn draw_media(s:Studio,mut sh:ui.Window,mut m:Mouse,r:ui.Rect) needs {ui.Win
     let timeline=162.0+media_visible(s.media).to_f32()*30.0
     let overview=overview_height(s.media)
     let h=r.h-53.0-timeline-overview
+    if s.media.models.open {draw_sound_models(s.media,mut sh,mut m,rr(r.x,r.y+53.0,r.w,h))} else {
     media_transport(s,mut sh,mut m,rr(r.x,r.y+53.0,r.w-sidebar,h))
     let side=rr(r.x+r.w-sidebar,r.y+53.0,sidebar,h)
     if s.media.director.open {draw_media_prompt(s,mut sh,mut m,side)}
@@ -1311,6 +1320,7 @@ pub fn draw_media(s:Studio,mut sh:ui.Window,mut m:Mouse,r:ui.Rect) needs {ui.Win
     else if s.media.log_open && !s.media.precision && !s.media.index_open &&
         !s.media.scopes.open && !s.media.deliver_open {draw_log_inspector(s,mut sh,mut m,side)}
     else {media_inspector(s.media,mut sh,mut m,side)}
+    }
     if overview>0.0 {draw_overview(s.media,mut sh,mut m,rr(r.x,r.y+r.h-timeline-overview,r.w,overview))}
     media_timeline(s.media,mut sh,mut m,rr(r.x,r.y+r.h-timeline,r.w,timeline))
     pilot_marks(s,mut sh,rr(r.x,r.y+r.h-timeline,r.w,timeline))

@@ -20,6 +20,12 @@ priv fn bundle(c:Context) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoEr
     let resources="$contents/Resources"
     for dir in [app.clone(),contents.clone(),"$contents/MacOS",resources.clone()] {std.sys.Fs.create_dir_mode(dir,448)?}
     run(c,"/bin/cp",["$root/Bloodline","$contents/MacOS/Bloodline"])?
+    let license_dir="$resources/BloodSound"
+    std.sys.Fs.create_dir_mode(license_dir,448)?
+    for file in ["LICENSE","THIRD-PARTY-NOTICES.md"] {
+        run(c,"/bin/cp",["$root/studio/sounds/$file","$license_dir/$file"])?
+    }
+    run(c,"/bin/cp",["$root/docs/Blood-Sound.csv","$license_dir/Blood-Sound.csv"])?
     let plist="$contents/Info.plist"
     run(c,"/usr/bin/plutil",["-create","xml1",plist.clone()])?
     for pair in [("CFBundleExecutable","Bloodline"),("CFBundleName","Bloodline"),("CFBundleIdentifier","org.emonad.bloodline"),

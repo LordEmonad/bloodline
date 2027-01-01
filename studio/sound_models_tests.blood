@@ -1,0 +1,31 @@
+namespace studio
+
+test "Blood Sound groups and pages reach every model in persistent order" {
+    let b=SoundsPanel {}
+    let total=0u64
+    for group in 0..modelbank.GROUPS.len {
+        sound_group(mut b,group)
+        assert b.first==total && b.count>0
+        assert group>=SOUND_SECTIONS[b.section] && group<SOUND_SECTIONS[b.section+1]
+        for i in total..total+b.count {
+            sound_pick(mut b,i)
+            assert b.selected==i && b.bank[i].group==group && b.pitch==b.bank[i].pitch
+            assert b.pitch>=24 && b.pitch<=96
+        }
+        total+=b.count
+    }
+    assert total==b.bank.len() && total==717
+    sound_adjust(mut b,6)
+    assert b.finish==11
+    sound_adjust(mut b,7)
+    assert b.finish==0
+}
+
+test "Blood Sound snapshot produces 24 bit stereo WAVs across sections" {
+    let bank=modelbank.voices()
+    for i in [0u64,117,647,716] {
+        let w=modelbank.wav(bank[i],bank[i].pitch,480,70,0)?
+        assert w.len()>44 && w[0]==82 && w[1]==73 && w[2]==70 && w[3]==70
+        assert w[22]==2 && w[24]==128 && w[25]==187 && w[34]==24
+    }
+}

@@ -17,7 +17,7 @@ priv fn source_file(mut r:Inventory,name:str,body:str) {
         }
         return
     }
-    if name=="LICENSE" || name=="assets/lucide/LICENSE" || name=="assets/lucide/font/lucide.ttf" ||
+    if name=="LICENSE" || name=="studio/sounds/LICENSE" || name=="docs/Blood-Sound.csv" || name=="assets/lucide/LICENSE" || name=="assets/lucide/font/lucide.ttf" ||
         name=="assets/default.wav" || name==".github/workflows/mac.yml" {return}
     if name.starts_with("docs/images/") {
         for image_name in ["social.png","editor.jpg","stage.png","native.png","butterfly.jpg","mechanism.jpg","koi.jpg","medusa.jpg"] {

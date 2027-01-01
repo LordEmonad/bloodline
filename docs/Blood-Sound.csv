@@ -1,0 +1,718 @@
+Rack slot,Name,Score key,Section,Family,Bloodline page,Home pitch,Drum MIDI
+114,Felt Upright,bs_felt_upright,Models,Pianos,1,60,
+115,Rhodes Mk I,bs_rhodes_mk1,Models,Pianos,1,60,
+116,Wurlitzer 200A,bs_wurlitzer_200,Models,Pianos,1,60,
+117,Waveguide Grand,bs_waveguide_grand,Models,Pianos,1,60,
+118,Modal Grand,bs_modal_grand,Models,Pianos,1,60,
+119,Jazz Grand,bs_jazz_grand,Models,Pianos,1,60,
+120,Harpsichord,bs_harpsichord,Models,Keyboards,1,60,
+121,Composed Felt Grand,bs_felt_grand,Models,Keyboards,1,60,
+122,Tonewheel Organ,bs_tonewheel_organ,Models,Keyboards,1,60,
+123,Accordion,bs_accordion,Models,Keyboards,1,60,
+124,Barrel Organ,bs_barrel_organ,Models,Keyboards,1,60,
+125,Pipe Organ,bs_pipe_organ,Models,Keyboards,1,60,
+126,Upright Bass,bs_upright_bass,Models,Strings,1,43,
+127,Electric Bass,bs_electric_bass,Models,Strings,1,43,
+128,Fuzz Bass,bs_fuzz_bass,Models,Strings,1,43,
+129,Jazz Guitar,bs_jazz_guitar,Models,Strings,1,60,
+130,Warm Coil Guitar,bs_coil_guitar,Models,Strings,1,60,
+131,Acoustic Guitar,bs_acoustic_guitar,Models,Strings,1,60,
+132,Nylon Guitar,bs_nylon_guitar,Models,Strings,1,60,
+133,Bowed Cello,bs_bowed_cello,Models,Strings,1,50,
+134,Solo Violin,bs_solo_violin,Models,Strings,1,67,
+135,Viola,bs_viola,Models,Strings,1,57,
+136,Concert Harp,bs_concert_harp,Models,Strings,1,60,
+137,Folk Harp,bs_folk_harp,Models,Strings,1,60,
+138,Pizzicato Strings,bs_pizzicato_strings,Models,Strings,1,60,
+139,Psaltery,bs_psaltery,Models,Strings,1,74,
+140,Chamber Strings,bs_chamber_strings,Models,Strings,2,60,
+141,Mandolin,bs_mandolin,Models,Strings,2,67,
+142,High-Gain Guitar,bs_high_gain_guitar,Models,Strings,2,48,
+143,Lead Guitar,bs_lead_guitar,Models,Strings,2,60,
+144,Picked Bass,bs_picked_bass,Models,Strings,2,43,
+145,Trumpet,bs_trumpet,Models,Horns,1,60,
+146,Muted Trumpet,bs_muted_trumpet,Models,Horns,1,62,
+147,Trombone,bs_trombone,Models,Horns,1,50,
+148,French Horn,bs_french_horn,Models,Horns,1,55,
+149,Tuba,bs_tuba,Models,Horns,1,41,
+150,Tenor Sax,bs_tenor_sax,Models,Horns,1,55,
+151,Alto Sax,bs_alto_sax,Models,Horns,1,60,
+152,Baritone Sax,bs_bari_sax,Models,Horns,1,45,
+153,Scream Sax,bs_scream_sax,Models,Horns,1,67,
+154,Brass Section,bs_brass_section,Models,Horns,1,55,
+155,Concert Flute,bs_concert_flute,Models,Woodwinds,1,69,
+156,Piccolo,bs_piccolo,Models,Woodwinds,1,84,
+157,Ocarina,bs_ocarina,Models,Woodwinds,1,76,
+158,Recorder,bs_recorder,Models,Woodwinds,1,69,
+159,Oboe,bs_oboe,Models,Woodwinds,1,67,
+160,Clarinet,bs_clarinet,Models,Woodwinds,1,57,
+161,Bassoon,bs_bassoon,Models,Woodwinds,1,45,
+162,Harmonica,bs_harmonica,Models,Woodwinds,1,69,
+163,Vibraphone,bs_vibraphone,Models,Mallets,1,72,
+164,Thumb Kalimba,bs_kalimba,Models,Mallets,1,72,
+165,Rosewood Marimba,bs_marimba,Models,Mallets,1,60,
+166,Celesta,bs_celesta,Models,Mallets,1,76,
+167,Orchestral Glockenspiel,bs_glockenspiel,Models,Mallets,1,84,
+168,Rosewood Xylophone,bs_xylophone,Models,Mallets,1,74,
+169,Hand Chimes,bs_hand_chimes,Models,Mallets,1,72,
+170,Tubular Bells,bs_tubular_bells,Models,Mallets,1,60,
+171,Orchestral Timpani,bs_timpani,Models,Mallets,1,45,
+172,Cylinder Music Box,bs_music_box,Models,Mallets,1,76,
+173,Kitchen Mug · Struck,bs_mug_struck,Models,Textures,1,72,
+174,Kitchen Mug · One Body,bs_mug_kit,Models,Textures,1,60,
+175,Brushed Bronze Plate,bs_brushed_bronze,Models,Textures,1,60,
+176,Brushed Piano Strings,bs_brushed_piano,Models,Textures,1,60,
+177,Bowed Vibraphone,bs_bowed_vibes,Models,Textures,1,72,
+178,Bowed Piano,bs_bowed_piano,Models,Textures,1,60,
+179,Bowed Glass,bs_bowed_glass,Models,Textures,1,72,
+180,Kitchen Mug · Bowed,bs_mug_bowed,Models,Textures,1,72,
+181,Warm Analog Sub,bs_analog_sub,Models,Synths,1,36,
+182,Reese Bass,bs_reese,Models,Synths,1,36,
+183,Glass FM Pluck,bs_fm_pluck,Models,Synths,1,60,
+184,Glass Synth,bs_glass,Models,Synths,1,60,
+185,Cinema Boom,bs_cinema_boom,Models,Synths,1,36,
+186,Braam Horn,bs_braam,Models,Synths,1,36,
+187,Modal Wood,bs_modal_wood,Models,Synths,1,60,
+188,Modal Metal,bs_modal_metal,Models,Synths,1,60,
+189,Modal Glass,bs_modal_glass,Models,Synths,1,60,
+190,Reverse Swell,bs_swell,Models,Synths,1,60,
+191,Nominal Grand,bs_preset_nominal_grand,Models,Presets,1,60,
+192,Concert Modal,bs_preset_concert_modal,Models,Presets,1,60,
+193,Intimate Felt,bs_preset_intimate_felt,Models,Presets,1,60,
+194,Midnight Felt,bs_preset_midnight_felt,Models,Presets,1,60,
+195,Giant 20ft,bs_preset_giant_20ft,Models,Presets,1,60,
+196,Suitcase,bs_preset_suitcase,Models,Presets,1,60,
+197,Jazz Rhodes,bs_preset_jazz_rhodes,Models,Presets,1,60,
+198,Wurli Vibrato,bs_preset_wurli_vibrato,Models,Presets,1,60,
+199,Warm Tasto,bs_preset_warm_tasto,Models,Presets,1,50,
+200,Sul Ponticello,bs_preset_sul_ponticello,Models,Presets,1,50,
+201,Airy Flautando,bs_preset_airy_flautando,Models,Presets,1,50,
+202,Heavy Rosin,bs_preset_heavy_rosin,Models,Presets,1,50,
+203,Guitar DI,bs_amp_guitar_di,Models,Amp & cab,1,48,
+204,Dark Rhythm,bs_amp_dark_rhythm,Models,Amp & cab,1,48,
+205,Crunch Direct,bs_amp_crunch_direct,Models,Amp & cab,1,48,
+206,Crunch Bright,bs_amp_crunch_bright,Models,Amp & cab,1,48,
+207,Crunch Dark,bs_amp_crunch_dark,Models,Amp & cab,1,48,
+208,Crunch 8x10,bs_amp_crunch_8x10,Models,Amp & cab,1,48,
+209,Thrash Direct,bs_amp_thrash_direct,Models,Amp & cab,1,48,
+210,Thrash Bright,bs_amp_thrash_bright,Models,Amp & cab,1,48,
+211,Thrash Dark,bs_amp_thrash_dark,Models,Amp & cab,1,48,
+212,Thrash 8x10,bs_amp_thrash_8x10,Models,Amp & cab,1,48,
+213,Modern Direct,bs_amp_modern_direct,Models,Amp & cab,1,48,
+214,Modern Bright,bs_amp_modern_bright,Models,Amp & cab,1,48,
+215,Modern Dark,bs_amp_modern_dark,Models,Amp & cab,1,48,
+216,Modern 8x10,bs_amp_modern_8x10,Models,Amp & cab,1,48,
+217,Bi-Amp Direct,bs_amp_bi_amp_direct,Models,Amp & cab,2,48,
+218,Bi-Amp Bright,bs_amp_bi_amp_bright,Models,Amp & cab,2,48,
+219,Bi-Amp Dark,bs_amp_bi_amp_dark,Models,Amp & cab,2,48,
+220,Bi-Amp 8x10,bs_amp_bi_amp_8x10,Models,Amp & cab,2,48,
+221,Intimate Harmon,bs_phrase_intimate_harmon,Models,Phrasing,1,57,
+222,Cool Ballad,bs_phrase_cool_ballad,Models,Phrasing,1,57,
+223,Warm Subtone,bs_phrase_warm_subtone,Models,Phrasing,1,57,
+224,Modal Lead,bs_phrase_modal_lead,Models,Phrasing,1,57,
+225,Lyric Alto,bs_phrase_lyric_alto,Models,Phrasing,1,57,
+226,Bop Line,bs_phrase_bop_line,Models,Phrasing,1,57,
+227,Pastoral,bs_phrase_pastoral,Models,Phrasing,1,57,
+228,Heroic,bs_phrase_heroic,Models,Phrasing,1,57,
+229,Folk Dance,bs_phrase_folk_dance,Models,Phrasing,1,57,
+230,Cantabile,bs_phrase_cantabile,Models,Phrasing,1,57,
+231,Kick,bs_studio_tight_kick,Drums,Studio tight,1,57,36
+232,Sub kick,bs_studio_tight_kick_sub,Drums,Studio tight,1,57,35
+233,Snare,bs_studio_tight_snare,Drums,Studio tight,1,57,38
+234,Snare ghost,bs_studio_tight_snare_ghost,Drums,Studio tight,1,57,38
+235,Rimshot,bs_studio_tight_rimshot,Drums,Studio tight,1,57,40
+236,Cross-stick,bs_studio_tight_cross_stick,Drums,Studio tight,1,57,37
+237,High tom,bs_studio_tight_tom_high,Drums,Studio tight,1,57,50
+238,Mid tom,bs_studio_tight_tom_mid,Drums,Studio tight,1,57,47
+239,Low tom,bs_studio_tight_tom_low,Drums,Studio tight,1,57,41
+240,Closed hat,bs_studio_tight_hat_closed,Drums,Studio tight,1,57,42
+241,Pedal hat,bs_studio_tight_hat_pedal,Drums,Studio tight,1,57,44
+242,Open hat,bs_studio_tight_hat_open,Drums,Studio tight,1,57,46
+243,Ride,bs_studio_tight_ride,Drums,Studio tight,1,57,51
+244,Ride bell,bs_studio_tight_ride_bell,Drums,Studio tight,1,57,53
+245,Crash,bs_studio_tight_crash,Drums,Studio tight,2,57,49
+246,Splash,bs_studio_tight_splash,Drums,Studio tight,2,57,55
+247,Clap,bs_studio_tight_clap,Drums,Studio tight,2,57,39
+248,Shaker,bs_studio_tight_shaker,Drums,Studio tight,2,57,70
+249,Cowbell,bs_studio_tight_cowbell,Drums,Studio tight,2,57,56
+250,Half-open hat,bs_studio_tight_hat_half,Drums,Studio tight,2,57,46
+251,Brush tap,bs_studio_tight_brush_tap,Drums,Studio tight,2,57,38
+252,Brush sweep,bs_studio_tight_brush_sweep,Drums,Studio tight,2,57,40
+253,Frame drum,bs_studio_tight_frame_drum,Drums,Studio tight,2,57,41
+254,Darbuka,bs_studio_tight_darbuka,Drums,Studio tight,2,57,64
+255,Conga,bs_studio_tight_conga,Drums,Studio tight,2,57,63
+256,Bongo,bs_studio_tight_bongo,Drums,Studio tight,2,57,60
+257,Tambourine,bs_studio_tight_tambourine,Drums,Studio tight,2,57,54
+258,Tambourine shake,bs_studio_tight_tambourine_shake,Drums,Studio tight,2,57,54
+259,Open triangle,bs_studio_tight_triangle_open,Drums,Studio tight,3,57,81
+260,Muted triangle,bs_studio_tight_triangle_muted,Drums,Studio tight,3,57,80
+261,Woodblock,bs_studio_tight_woodblock,Drums,Studio tight,3,57,76
+262,Claves,bs_studio_tight_claves,Drums,Studio tight,3,57,75
+263,Sleigh bells,bs_studio_tight_sleigh_bells,Drums,Studio tight,3,57,83
+264,Ratchet,bs_studio_tight_ratchet,Drums,Studio tight,3,57,73
+265,Mark tree,bs_studio_tight_mark_tree,Drums,Studio tight,3,57,84
+266,Bell tree,bs_studio_tight_bell_tree,Drums,Studio tight,3,57,84
+267,Finger cymbal,bs_studio_tight_finger_cymbal,Drums,Studio tight,3,57,55
+268,Gong,bs_studio_tight_gong,Drums,Studio tight,3,57,52
+269,Anvil,bs_studio_tight_anvil,Drums,Studio tight,3,57,56
+270,Concert bass drum,bs_studio_tight_concert_bass,Drums,Studio tight,3,57,35
+271,Rope snare,bs_studio_tight_rope_snare,Drums,Studio tight,3,57,38
+272,Kick,bs_jazz_brush_kick,Drums,Jazz brush,1,57,36
+273,Sub kick,bs_jazz_brush_kick_sub,Drums,Jazz brush,1,57,35
+274,Snare,bs_jazz_brush_snare,Drums,Jazz brush,1,57,38
+275,Snare ghost,bs_jazz_brush_snare_ghost,Drums,Jazz brush,1,57,38
+276,Rimshot,bs_jazz_brush_rimshot,Drums,Jazz brush,1,57,40
+277,Cross-stick,bs_jazz_brush_cross_stick,Drums,Jazz brush,1,57,37
+278,High tom,bs_jazz_brush_tom_high,Drums,Jazz brush,1,57,50
+279,Mid tom,bs_jazz_brush_tom_mid,Drums,Jazz brush,1,57,47
+280,Low tom,bs_jazz_brush_tom_low,Drums,Jazz brush,1,57,41
+281,Closed hat,bs_jazz_brush_hat_closed,Drums,Jazz brush,1,57,42
+282,Pedal hat,bs_jazz_brush_hat_pedal,Drums,Jazz brush,1,57,44
+283,Open hat,bs_jazz_brush_hat_open,Drums,Jazz brush,1,57,46
+284,Ride,bs_jazz_brush_ride,Drums,Jazz brush,1,57,51
+285,Ride bell,bs_jazz_brush_ride_bell,Drums,Jazz brush,1,57,53
+286,Crash,bs_jazz_brush_crash,Drums,Jazz brush,2,57,49
+287,Splash,bs_jazz_brush_splash,Drums,Jazz brush,2,57,55
+288,Clap,bs_jazz_brush_clap,Drums,Jazz brush,2,57,39
+289,Shaker,bs_jazz_brush_shaker,Drums,Jazz brush,2,57,70
+290,Cowbell,bs_jazz_brush_cowbell,Drums,Jazz brush,2,57,56
+291,Half-open hat,bs_jazz_brush_hat_half,Drums,Jazz brush,2,57,46
+292,Brush tap,bs_jazz_brush_brush_tap,Drums,Jazz brush,2,57,38
+293,Brush sweep,bs_jazz_brush_brush_sweep,Drums,Jazz brush,2,57,40
+294,Frame drum,bs_jazz_brush_frame_drum,Drums,Jazz brush,2,57,41
+295,Darbuka,bs_jazz_brush_darbuka,Drums,Jazz brush,2,57,64
+296,Conga,bs_jazz_brush_conga,Drums,Jazz brush,2,57,63
+297,Bongo,bs_jazz_brush_bongo,Drums,Jazz brush,2,57,60
+298,Tambourine,bs_jazz_brush_tambourine,Drums,Jazz brush,2,57,54
+299,Tambourine shake,bs_jazz_brush_tambourine_shake,Drums,Jazz brush,2,57,54
+300,Open triangle,bs_jazz_brush_triangle_open,Drums,Jazz brush,3,57,81
+301,Muted triangle,bs_jazz_brush_triangle_muted,Drums,Jazz brush,3,57,80
+302,Woodblock,bs_jazz_brush_woodblock,Drums,Jazz brush,3,57,76
+303,Claves,bs_jazz_brush_claves,Drums,Jazz brush,3,57,75
+304,Sleigh bells,bs_jazz_brush_sleigh_bells,Drums,Jazz brush,3,57,83
+305,Ratchet,bs_jazz_brush_ratchet,Drums,Jazz brush,3,57,73
+306,Mark tree,bs_jazz_brush_mark_tree,Drums,Jazz brush,3,57,84
+307,Bell tree,bs_jazz_brush_bell_tree,Drums,Jazz brush,3,57,84
+308,Finger cymbal,bs_jazz_brush_finger_cymbal,Drums,Jazz brush,3,57,55
+309,Gong,bs_jazz_brush_gong,Drums,Jazz brush,3,57,52
+310,Anvil,bs_jazz_brush_anvil,Drums,Jazz brush,3,57,56
+311,Concert bass drum,bs_jazz_brush_concert_bass,Drums,Jazz brush,3,57,35
+312,Rope snare,bs_jazz_brush_rope_snare,Drums,Jazz brush,3,57,38
+313,Kick,bs_jazz_stick_kick,Drums,Jazz stick,1,57,36
+314,Sub kick,bs_jazz_stick_kick_sub,Drums,Jazz stick,1,57,35
+315,Snare,bs_jazz_stick_snare,Drums,Jazz stick,1,57,38
+316,Snare ghost,bs_jazz_stick_snare_ghost,Drums,Jazz stick,1,57,38
+317,Rimshot,bs_jazz_stick_rimshot,Drums,Jazz stick,1,57,40
+318,Cross-stick,bs_jazz_stick_cross_stick,Drums,Jazz stick,1,57,37
+319,High tom,bs_jazz_stick_tom_high,Drums,Jazz stick,1,57,50
+320,Mid tom,bs_jazz_stick_tom_mid,Drums,Jazz stick,1,57,47
+321,Low tom,bs_jazz_stick_tom_low,Drums,Jazz stick,1,57,41
+322,Closed hat,bs_jazz_stick_hat_closed,Drums,Jazz stick,1,57,42
+323,Pedal hat,bs_jazz_stick_hat_pedal,Drums,Jazz stick,1,57,44
+324,Open hat,bs_jazz_stick_hat_open,Drums,Jazz stick,1,57,46
+325,Ride,bs_jazz_stick_ride,Drums,Jazz stick,1,57,51
+326,Ride bell,bs_jazz_stick_ride_bell,Drums,Jazz stick,1,57,53
+327,Crash,bs_jazz_stick_crash,Drums,Jazz stick,2,57,49
+328,Splash,bs_jazz_stick_splash,Drums,Jazz stick,2,57,55
+329,Clap,bs_jazz_stick_clap,Drums,Jazz stick,2,57,39
+330,Shaker,bs_jazz_stick_shaker,Drums,Jazz stick,2,57,70
+331,Cowbell,bs_jazz_stick_cowbell,Drums,Jazz stick,2,57,56
+332,Half-open hat,bs_jazz_stick_hat_half,Drums,Jazz stick,2,57,46
+333,Brush tap,bs_jazz_stick_brush_tap,Drums,Jazz stick,2,57,38
+334,Brush sweep,bs_jazz_stick_brush_sweep,Drums,Jazz stick,2,57,40
+335,Frame drum,bs_jazz_stick_frame_drum,Drums,Jazz stick,2,57,41
+336,Darbuka,bs_jazz_stick_darbuka,Drums,Jazz stick,2,57,64
+337,Conga,bs_jazz_stick_conga,Drums,Jazz stick,2,57,63
+338,Bongo,bs_jazz_stick_bongo,Drums,Jazz stick,2,57,60
+339,Tambourine,bs_jazz_stick_tambourine,Drums,Jazz stick,2,57,54
+340,Tambourine shake,bs_jazz_stick_tambourine_shake,Drums,Jazz stick,2,57,54
+341,Open triangle,bs_jazz_stick_triangle_open,Drums,Jazz stick,3,57,81
+342,Muted triangle,bs_jazz_stick_triangle_muted,Drums,Jazz stick,3,57,80
+343,Woodblock,bs_jazz_stick_woodblock,Drums,Jazz stick,3,57,76
+344,Claves,bs_jazz_stick_claves,Drums,Jazz stick,3,57,75
+345,Sleigh bells,bs_jazz_stick_sleigh_bells,Drums,Jazz stick,3,57,83
+346,Ratchet,bs_jazz_stick_ratchet,Drums,Jazz stick,3,57,73
+347,Mark tree,bs_jazz_stick_mark_tree,Drums,Jazz stick,3,57,84
+348,Bell tree,bs_jazz_stick_bell_tree,Drums,Jazz stick,3,57,84
+349,Finger cymbal,bs_jazz_stick_finger_cymbal,Drums,Jazz stick,3,57,55
+350,Gong,bs_jazz_stick_gong,Drums,Jazz stick,3,57,52
+351,Anvil,bs_jazz_stick_anvil,Drums,Jazz stick,3,57,56
+352,Concert bass drum,bs_jazz_stick_concert_bass,Drums,Jazz stick,3,57,35
+353,Rope snare,bs_jazz_stick_rope_snare,Drums,Jazz stick,3,57,38
+354,Kick,bs_punchy_funk_kick,Drums,Punchy funk,1,57,36
+355,Sub kick,bs_punchy_funk_kick_sub,Drums,Punchy funk,1,57,35
+356,Snare,bs_punchy_funk_snare,Drums,Punchy funk,1,57,38
+357,Snare ghost,bs_punchy_funk_snare_ghost,Drums,Punchy funk,1,57,38
+358,Rimshot,bs_punchy_funk_rimshot,Drums,Punchy funk,1,57,40
+359,Cross-stick,bs_punchy_funk_cross_stick,Drums,Punchy funk,1,57,37
+360,High tom,bs_punchy_funk_tom_high,Drums,Punchy funk,1,57,50
+361,Mid tom,bs_punchy_funk_tom_mid,Drums,Punchy funk,1,57,47
+362,Low tom,bs_punchy_funk_tom_low,Drums,Punchy funk,1,57,41
+363,Closed hat,bs_punchy_funk_hat_closed,Drums,Punchy funk,1,57,42
+364,Pedal hat,bs_punchy_funk_hat_pedal,Drums,Punchy funk,1,57,44
+365,Open hat,bs_punchy_funk_hat_open,Drums,Punchy funk,1,57,46
+366,Ride,bs_punchy_funk_ride,Drums,Punchy funk,1,57,51
+367,Ride bell,bs_punchy_funk_ride_bell,Drums,Punchy funk,1,57,53
+368,Crash,bs_punchy_funk_crash,Drums,Punchy funk,2,57,49
+369,Splash,bs_punchy_funk_splash,Drums,Punchy funk,2,57,55
+370,Clap,bs_punchy_funk_clap,Drums,Punchy funk,2,57,39
+371,Shaker,bs_punchy_funk_shaker,Drums,Punchy funk,2,57,70
+372,Cowbell,bs_punchy_funk_cowbell,Drums,Punchy funk,2,57,56
+373,Half-open hat,bs_punchy_funk_hat_half,Drums,Punchy funk,2,57,46
+374,Brush tap,bs_punchy_funk_brush_tap,Drums,Punchy funk,2,57,38
+375,Brush sweep,bs_punchy_funk_brush_sweep,Drums,Punchy funk,2,57,40
+376,Frame drum,bs_punchy_funk_frame_drum,Drums,Punchy funk,2,57,41
+377,Darbuka,bs_punchy_funk_darbuka,Drums,Punchy funk,2,57,64
+378,Conga,bs_punchy_funk_conga,Drums,Punchy funk,2,57,63
+379,Bongo,bs_punchy_funk_bongo,Drums,Punchy funk,2,57,60
+380,Tambourine,bs_punchy_funk_tambourine,Drums,Punchy funk,2,57,54
+381,Tambourine shake,bs_punchy_funk_tambourine_shake,Drums,Punchy funk,2,57,54
+382,Open triangle,bs_punchy_funk_triangle_open,Drums,Punchy funk,3,57,81
+383,Muted triangle,bs_punchy_funk_triangle_muted,Drums,Punchy funk,3,57,80
+384,Woodblock,bs_punchy_funk_woodblock,Drums,Punchy funk,3,57,76
+385,Claves,bs_punchy_funk_claves,Drums,Punchy funk,3,57,75
+386,Sleigh bells,bs_punchy_funk_sleigh_bells,Drums,Punchy funk,3,57,83
+387,Ratchet,bs_punchy_funk_ratchet,Drums,Punchy funk,3,57,73
+388,Mark tree,bs_punchy_funk_mark_tree,Drums,Punchy funk,3,57,84
+389,Bell tree,bs_punchy_funk_bell_tree,Drums,Punchy funk,3,57,84
+390,Finger cymbal,bs_punchy_funk_finger_cymbal,Drums,Punchy funk,3,57,55
+391,Gong,bs_punchy_funk_gong,Drums,Punchy funk,3,57,52
+392,Anvil,bs_punchy_funk_anvil,Drums,Punchy funk,3,57,56
+393,Concert bass drum,bs_punchy_funk_concert_bass,Drums,Punchy funk,3,57,35
+394,Rope snare,bs_punchy_funk_rope_snare,Drums,Punchy funk,3,57,38
+395,Kick,bs_electronic_kick,Drums,Electronic,1,57,36
+396,Sub kick,bs_electronic_kick_sub,Drums,Electronic,1,57,35
+397,Snare,bs_electronic_snare,Drums,Electronic,1,57,38
+398,Snare ghost,bs_electronic_snare_ghost,Drums,Electronic,1,57,38
+399,Rimshot,bs_electronic_rimshot,Drums,Electronic,1,57,40
+400,Cross-stick,bs_electronic_cross_stick,Drums,Electronic,1,57,37
+401,High tom,bs_electronic_tom_high,Drums,Electronic,1,57,50
+402,Mid tom,bs_electronic_tom_mid,Drums,Electronic,1,57,47
+403,Low tom,bs_electronic_tom_low,Drums,Electronic,1,57,41
+404,Closed hat,bs_electronic_hat_closed,Drums,Electronic,1,57,42
+405,Pedal hat,bs_electronic_hat_pedal,Drums,Electronic,1,57,44
+406,Open hat,bs_electronic_hat_open,Drums,Electronic,1,57,46
+407,Ride,bs_electronic_ride,Drums,Electronic,1,57,51
+408,Ride bell,bs_electronic_ride_bell,Drums,Electronic,1,57,53
+409,Crash,bs_electronic_crash,Drums,Electronic,2,57,49
+410,Splash,bs_electronic_splash,Drums,Electronic,2,57,55
+411,Clap,bs_electronic_clap,Drums,Electronic,2,57,39
+412,Shaker,bs_electronic_shaker,Drums,Electronic,2,57,70
+413,Cowbell,bs_electronic_cowbell,Drums,Electronic,2,57,56
+414,Half-open hat,bs_electronic_hat_half,Drums,Electronic,2,57,46
+415,Brush tap,bs_electronic_brush_tap,Drums,Electronic,2,57,38
+416,Brush sweep,bs_electronic_brush_sweep,Drums,Electronic,2,57,40
+417,Frame drum,bs_electronic_frame_drum,Drums,Electronic,2,57,41
+418,Darbuka,bs_electronic_darbuka,Drums,Electronic,2,57,64
+419,Conga,bs_electronic_conga,Drums,Electronic,2,57,63
+420,Bongo,bs_electronic_bongo,Drums,Electronic,2,57,60
+421,Tambourine,bs_electronic_tambourine,Drums,Electronic,2,57,54
+422,Tambourine shake,bs_electronic_tambourine_shake,Drums,Electronic,2,57,54
+423,Open triangle,bs_electronic_triangle_open,Drums,Electronic,3,57,81
+424,Muted triangle,bs_electronic_triangle_muted,Drums,Electronic,3,57,80
+425,Woodblock,bs_electronic_woodblock,Drums,Electronic,3,57,76
+426,Claves,bs_electronic_claves,Drums,Electronic,3,57,75
+427,Sleigh bells,bs_electronic_sleigh_bells,Drums,Electronic,3,57,83
+428,Ratchet,bs_electronic_ratchet,Drums,Electronic,3,57,73
+429,Mark tree,bs_electronic_mark_tree,Drums,Electronic,3,57,84
+430,Bell tree,bs_electronic_bell_tree,Drums,Electronic,3,57,84
+431,Finger cymbal,bs_electronic_finger_cymbal,Drums,Electronic,3,57,55
+432,Gong,bs_electronic_gong,Drums,Electronic,3,57,52
+433,Anvil,bs_electronic_anvil,Drums,Electronic,3,57,56
+434,Concert bass drum,bs_electronic_concert_bass,Drums,Electronic,3,57,35
+435,Rope snare,bs_electronic_rope_snare,Drums,Electronic,3,57,38
+436,Kick,bs_cinematic_kick,Drums,Cinematic,1,57,36
+437,Sub kick,bs_cinematic_kick_sub,Drums,Cinematic,1,57,35
+438,Snare,bs_cinematic_snare,Drums,Cinematic,1,57,38
+439,Snare ghost,bs_cinematic_snare_ghost,Drums,Cinematic,1,57,38
+440,Rimshot,bs_cinematic_rimshot,Drums,Cinematic,1,57,40
+441,Cross-stick,bs_cinematic_cross_stick,Drums,Cinematic,1,57,37
+442,High tom,bs_cinematic_tom_high,Drums,Cinematic,1,57,50
+443,Mid tom,bs_cinematic_tom_mid,Drums,Cinematic,1,57,47
+444,Low tom,bs_cinematic_tom_low,Drums,Cinematic,1,57,41
+445,Closed hat,bs_cinematic_hat_closed,Drums,Cinematic,1,57,42
+446,Pedal hat,bs_cinematic_hat_pedal,Drums,Cinematic,1,57,44
+447,Open hat,bs_cinematic_hat_open,Drums,Cinematic,1,57,46
+448,Ride,bs_cinematic_ride,Drums,Cinematic,1,57,51
+449,Ride bell,bs_cinematic_ride_bell,Drums,Cinematic,1,57,53
+450,Crash,bs_cinematic_crash,Drums,Cinematic,2,57,49
+451,Splash,bs_cinematic_splash,Drums,Cinematic,2,57,55
+452,Clap,bs_cinematic_clap,Drums,Cinematic,2,57,39
+453,Shaker,bs_cinematic_shaker,Drums,Cinematic,2,57,70
+454,Cowbell,bs_cinematic_cowbell,Drums,Cinematic,2,57,56
+455,Half-open hat,bs_cinematic_hat_half,Drums,Cinematic,2,57,46
+456,Brush tap,bs_cinematic_brush_tap,Drums,Cinematic,2,57,38
+457,Brush sweep,bs_cinematic_brush_sweep,Drums,Cinematic,2,57,40
+458,Frame drum,bs_cinematic_frame_drum,Drums,Cinematic,2,57,41
+459,Darbuka,bs_cinematic_darbuka,Drums,Cinematic,2,57,64
+460,Conga,bs_cinematic_conga,Drums,Cinematic,2,57,63
+461,Bongo,bs_cinematic_bongo,Drums,Cinematic,2,57,60
+462,Tambourine,bs_cinematic_tambourine,Drums,Cinematic,2,57,54
+463,Tambourine shake,bs_cinematic_tambourine_shake,Drums,Cinematic,2,57,54
+464,Open triangle,bs_cinematic_triangle_open,Drums,Cinematic,3,57,81
+465,Muted triangle,bs_cinematic_triangle_muted,Drums,Cinematic,3,57,80
+466,Woodblock,bs_cinematic_woodblock,Drums,Cinematic,3,57,76
+467,Claves,bs_cinematic_claves,Drums,Cinematic,3,57,75
+468,Sleigh bells,bs_cinematic_sleigh_bells,Drums,Cinematic,3,57,83
+469,Ratchet,bs_cinematic_ratchet,Drums,Cinematic,3,57,73
+470,Mark tree,bs_cinematic_mark_tree,Drums,Cinematic,3,57,84
+471,Bell tree,bs_cinematic_bell_tree,Drums,Cinematic,3,57,84
+472,Finger cymbal,bs_cinematic_finger_cymbal,Drums,Cinematic,3,57,55
+473,Gong,bs_cinematic_gong,Drums,Cinematic,3,57,52
+474,Anvil,bs_cinematic_anvil,Drums,Cinematic,3,57,56
+475,Concert bass drum,bs_cinematic_concert_bass,Drums,Cinematic,3,57,35
+476,Rope snare,bs_cinematic_rope_snare,Drums,Cinematic,3,57,38
+477,Kick,bs_hyper_tight_kick,Drums,Hyper tight,1,57,36
+478,Sub kick,bs_hyper_tight_kick_sub,Drums,Hyper tight,1,57,35
+479,Snare,bs_hyper_tight_snare,Drums,Hyper tight,1,57,38
+480,Snare ghost,bs_hyper_tight_snare_ghost,Drums,Hyper tight,1,57,38
+481,Rimshot,bs_hyper_tight_rimshot,Drums,Hyper tight,1,57,40
+482,Cross-stick,bs_hyper_tight_cross_stick,Drums,Hyper tight,1,57,37
+483,High tom,bs_hyper_tight_tom_high,Drums,Hyper tight,1,57,50
+484,Mid tom,bs_hyper_tight_tom_mid,Drums,Hyper tight,1,57,47
+485,Low tom,bs_hyper_tight_tom_low,Drums,Hyper tight,1,57,41
+486,Closed hat,bs_hyper_tight_hat_closed,Drums,Hyper tight,1,57,42
+487,Pedal hat,bs_hyper_tight_hat_pedal,Drums,Hyper tight,1,57,44
+488,Open hat,bs_hyper_tight_hat_open,Drums,Hyper tight,1,57,46
+489,Ride,bs_hyper_tight_ride,Drums,Hyper tight,1,57,51
+490,Ride bell,bs_hyper_tight_ride_bell,Drums,Hyper tight,1,57,53
+491,Crash,bs_hyper_tight_crash,Drums,Hyper tight,2,57,49
+492,Splash,bs_hyper_tight_splash,Drums,Hyper tight,2,57,55
+493,Clap,bs_hyper_tight_clap,Drums,Hyper tight,2,57,39
+494,Shaker,bs_hyper_tight_shaker,Drums,Hyper tight,2,57,70
+495,Cowbell,bs_hyper_tight_cowbell,Drums,Hyper tight,2,57,56
+496,Half-open hat,bs_hyper_tight_hat_half,Drums,Hyper tight,2,57,46
+497,Brush tap,bs_hyper_tight_brush_tap,Drums,Hyper tight,2,57,38
+498,Brush sweep,bs_hyper_tight_brush_sweep,Drums,Hyper tight,2,57,40
+499,Frame drum,bs_hyper_tight_frame_drum,Drums,Hyper tight,2,57,41
+500,Darbuka,bs_hyper_tight_darbuka,Drums,Hyper tight,2,57,64
+501,Conga,bs_hyper_tight_conga,Drums,Hyper tight,2,57,63
+502,Bongo,bs_hyper_tight_bongo,Drums,Hyper tight,2,57,60
+503,Tambourine,bs_hyper_tight_tambourine,Drums,Hyper tight,2,57,54
+504,Tambourine shake,bs_hyper_tight_tambourine_shake,Drums,Hyper tight,2,57,54
+505,Open triangle,bs_hyper_tight_triangle_open,Drums,Hyper tight,3,57,81
+506,Muted triangle,bs_hyper_tight_triangle_muted,Drums,Hyper tight,3,57,80
+507,Woodblock,bs_hyper_tight_woodblock,Drums,Hyper tight,3,57,76
+508,Claves,bs_hyper_tight_claves,Drums,Hyper tight,3,57,75
+509,Sleigh bells,bs_hyper_tight_sleigh_bells,Drums,Hyper tight,3,57,83
+510,Ratchet,bs_hyper_tight_ratchet,Drums,Hyper tight,3,57,73
+511,Mark tree,bs_hyper_tight_mark_tree,Drums,Hyper tight,3,57,84
+512,Bell tree,bs_hyper_tight_bell_tree,Drums,Hyper tight,3,57,84
+513,Finger cymbal,bs_hyper_tight_finger_cymbal,Drums,Hyper tight,3,57,55
+514,Gong,bs_hyper_tight_gong,Drums,Hyper tight,3,57,52
+515,Anvil,bs_hyper_tight_anvil,Drums,Hyper tight,3,57,56
+516,Concert bass drum,bs_hyper_tight_concert_bass,Drums,Hyper tight,3,57,35
+517,Rope snare,bs_hyper_tight_rope_snare,Drums,Hyper tight,3,57,38
+518,Kick,bs_orchestral_kick,Drums,Orchestral,1,57,36
+519,Sub kick,bs_orchestral_kick_sub,Drums,Orchestral,1,57,35
+520,Snare,bs_orchestral_snare,Drums,Orchestral,1,57,38
+521,Snare ghost,bs_orchestral_snare_ghost,Drums,Orchestral,1,57,38
+522,Rimshot,bs_orchestral_rimshot,Drums,Orchestral,1,57,40
+523,Cross-stick,bs_orchestral_cross_stick,Drums,Orchestral,1,57,37
+524,High tom,bs_orchestral_tom_high,Drums,Orchestral,1,57,50
+525,Mid tom,bs_orchestral_tom_mid,Drums,Orchestral,1,57,47
+526,Low tom,bs_orchestral_tom_low,Drums,Orchestral,1,57,41
+527,Closed hat,bs_orchestral_hat_closed,Drums,Orchestral,1,57,42
+528,Pedal hat,bs_orchestral_hat_pedal,Drums,Orchestral,1,57,44
+529,Open hat,bs_orchestral_hat_open,Drums,Orchestral,1,57,46
+530,Ride,bs_orchestral_ride,Drums,Orchestral,1,57,51
+531,Ride bell,bs_orchestral_ride_bell,Drums,Orchestral,1,57,53
+532,Crash,bs_orchestral_crash,Drums,Orchestral,2,57,49
+533,Splash,bs_orchestral_splash,Drums,Orchestral,2,57,55
+534,Clap,bs_orchestral_clap,Drums,Orchestral,2,57,39
+535,Shaker,bs_orchestral_shaker,Drums,Orchestral,2,57,70
+536,Cowbell,bs_orchestral_cowbell,Drums,Orchestral,2,57,56
+537,Half-open hat,bs_orchestral_hat_half,Drums,Orchestral,2,57,46
+538,Brush tap,bs_orchestral_brush_tap,Drums,Orchestral,2,57,38
+539,Brush sweep,bs_orchestral_brush_sweep,Drums,Orchestral,2,57,40
+540,Frame drum,bs_orchestral_frame_drum,Drums,Orchestral,2,57,41
+541,Darbuka,bs_orchestral_darbuka,Drums,Orchestral,2,57,64
+542,Conga,bs_orchestral_conga,Drums,Orchestral,2,57,63
+543,Bongo,bs_orchestral_bongo,Drums,Orchestral,2,57,60
+544,Tambourine,bs_orchestral_tambourine,Drums,Orchestral,2,57,54
+545,Tambourine shake,bs_orchestral_tambourine_shake,Drums,Orchestral,2,57,54
+546,Open triangle,bs_orchestral_triangle_open,Drums,Orchestral,3,57,81
+547,Muted triangle,bs_orchestral_triangle_muted,Drums,Orchestral,3,57,80
+548,Woodblock,bs_orchestral_woodblock,Drums,Orchestral,3,57,76
+549,Claves,bs_orchestral_claves,Drums,Orchestral,3,57,75
+550,Sleigh bells,bs_orchestral_sleigh_bells,Drums,Orchestral,3,57,83
+551,Ratchet,bs_orchestral_ratchet,Drums,Orchestral,3,57,73
+552,Mark tree,bs_orchestral_mark_tree,Drums,Orchestral,3,57,84
+553,Bell tree,bs_orchestral_bell_tree,Drums,Orchestral,3,57,84
+554,Finger cymbal,bs_orchestral_finger_cymbal,Drums,Orchestral,3,57,55
+555,Gong,bs_orchestral_gong,Drums,Orchestral,3,57,52
+556,Anvil,bs_orchestral_anvil,Drums,Orchestral,3,57,56
+557,Concert bass drum,bs_orchestral_concert_bass,Drums,Orchestral,3,57,35
+558,Rope snare,bs_orchestral_rope_snare,Drums,Orchestral,3,57,38
+559,Kick,bs_chamber_folk_kick,Drums,Chamber folk,1,57,36
+560,Sub kick,bs_chamber_folk_kick_sub,Drums,Chamber folk,1,57,35
+561,Snare,bs_chamber_folk_snare,Drums,Chamber folk,1,57,38
+562,Snare ghost,bs_chamber_folk_snare_ghost,Drums,Chamber folk,1,57,38
+563,Rimshot,bs_chamber_folk_rimshot,Drums,Chamber folk,1,57,40
+564,Cross-stick,bs_chamber_folk_cross_stick,Drums,Chamber folk,1,57,37
+565,High tom,bs_chamber_folk_tom_high,Drums,Chamber folk,1,57,50
+566,Mid tom,bs_chamber_folk_tom_mid,Drums,Chamber folk,1,57,47
+567,Low tom,bs_chamber_folk_tom_low,Drums,Chamber folk,1,57,41
+568,Closed hat,bs_chamber_folk_hat_closed,Drums,Chamber folk,1,57,42
+569,Pedal hat,bs_chamber_folk_hat_pedal,Drums,Chamber folk,1,57,44
+570,Open hat,bs_chamber_folk_hat_open,Drums,Chamber folk,1,57,46
+571,Ride,bs_chamber_folk_ride,Drums,Chamber folk,1,57,51
+572,Ride bell,bs_chamber_folk_ride_bell,Drums,Chamber folk,1,57,53
+573,Crash,bs_chamber_folk_crash,Drums,Chamber folk,2,57,49
+574,Splash,bs_chamber_folk_splash,Drums,Chamber folk,2,57,55
+575,Clap,bs_chamber_folk_clap,Drums,Chamber folk,2,57,39
+576,Shaker,bs_chamber_folk_shaker,Drums,Chamber folk,2,57,70
+577,Cowbell,bs_chamber_folk_cowbell,Drums,Chamber folk,2,57,56
+578,Half-open hat,bs_chamber_folk_hat_half,Drums,Chamber folk,2,57,46
+579,Brush tap,bs_chamber_folk_brush_tap,Drums,Chamber folk,2,57,38
+580,Brush sweep,bs_chamber_folk_brush_sweep,Drums,Chamber folk,2,57,40
+581,Frame drum,bs_chamber_folk_frame_drum,Drums,Chamber folk,2,57,41
+582,Darbuka,bs_chamber_folk_darbuka,Drums,Chamber folk,2,57,64
+583,Conga,bs_chamber_folk_conga,Drums,Chamber folk,2,57,63
+584,Bongo,bs_chamber_folk_bongo,Drums,Chamber folk,2,57,60
+585,Tambourine,bs_chamber_folk_tambourine,Drums,Chamber folk,2,57,54
+586,Tambourine shake,bs_chamber_folk_tambourine_shake,Drums,Chamber folk,2,57,54
+587,Open triangle,bs_chamber_folk_triangle_open,Drums,Chamber folk,3,57,81
+588,Muted triangle,bs_chamber_folk_triangle_muted,Drums,Chamber folk,3,57,80
+589,Woodblock,bs_chamber_folk_woodblock,Drums,Chamber folk,3,57,76
+590,Claves,bs_chamber_folk_claves,Drums,Chamber folk,3,57,75
+591,Sleigh bells,bs_chamber_folk_sleigh_bells,Drums,Chamber folk,3,57,83
+592,Ratchet,bs_chamber_folk_ratchet,Drums,Chamber folk,3,57,73
+593,Mark tree,bs_chamber_folk_mark_tree,Drums,Chamber folk,3,57,84
+594,Bell tree,bs_chamber_folk_bell_tree,Drums,Chamber folk,3,57,84
+595,Finger cymbal,bs_chamber_folk_finger_cymbal,Drums,Chamber folk,3,57,55
+596,Gong,bs_chamber_folk_gong,Drums,Chamber folk,3,57,52
+597,Anvil,bs_chamber_folk_anvil,Drums,Chamber folk,3,57,56
+598,Concert bass drum,bs_chamber_folk_concert_bass,Drums,Chamber folk,3,57,35
+599,Rope snare,bs_chamber_folk_rope_snare,Drums,Chamber folk,3,57,38
+600,Kick,bs_metal_kick,Drums,Metal,1,57,36
+601,Sub kick,bs_metal_kick_sub,Drums,Metal,1,57,35
+602,Snare,bs_metal_snare,Drums,Metal,1,57,38
+603,Snare ghost,bs_metal_snare_ghost,Drums,Metal,1,57,38
+604,Rimshot,bs_metal_rimshot,Drums,Metal,1,57,40
+605,Cross-stick,bs_metal_cross_stick,Drums,Metal,1,57,37
+606,High tom,bs_metal_tom_high,Drums,Metal,1,57,50
+607,Mid tom,bs_metal_tom_mid,Drums,Metal,1,57,47
+608,Low tom,bs_metal_tom_low,Drums,Metal,1,57,41
+609,Closed hat,bs_metal_hat_closed,Drums,Metal,1,57,42
+610,Pedal hat,bs_metal_hat_pedal,Drums,Metal,1,57,44
+611,Open hat,bs_metal_hat_open,Drums,Metal,1,57,46
+612,Ride,bs_metal_ride,Drums,Metal,1,57,51
+613,Ride bell,bs_metal_ride_bell,Drums,Metal,1,57,53
+614,Crash,bs_metal_crash,Drums,Metal,2,57,49
+615,Splash,bs_metal_splash,Drums,Metal,2,57,55
+616,Clap,bs_metal_clap,Drums,Metal,2,57,39
+617,Shaker,bs_metal_shaker,Drums,Metal,2,57,70
+618,Cowbell,bs_metal_cowbell,Drums,Metal,2,57,56
+619,Half-open hat,bs_metal_hat_half,Drums,Metal,2,57,46
+620,Brush tap,bs_metal_brush_tap,Drums,Metal,2,57,38
+621,Brush sweep,bs_metal_brush_sweep,Drums,Metal,2,57,40
+622,Frame drum,bs_metal_frame_drum,Drums,Metal,2,57,41
+623,Darbuka,bs_metal_darbuka,Drums,Metal,2,57,64
+624,Conga,bs_metal_conga,Drums,Metal,2,57,63
+625,Bongo,bs_metal_bongo,Drums,Metal,2,57,60
+626,Tambourine,bs_metal_tambourine,Drums,Metal,2,57,54
+627,Tambourine shake,bs_metal_tambourine_shake,Drums,Metal,2,57,54
+628,Open triangle,bs_metal_triangle_open,Drums,Metal,3,57,81
+629,Muted triangle,bs_metal_triangle_muted,Drums,Metal,3,57,80
+630,Woodblock,bs_metal_woodblock,Drums,Metal,3,57,76
+631,Claves,bs_metal_claves,Drums,Metal,3,57,75
+632,Sleigh bells,bs_metal_sleigh_bells,Drums,Metal,3,57,83
+633,Ratchet,bs_metal_ratchet,Drums,Metal,3,57,73
+634,Mark tree,bs_metal_mark_tree,Drums,Metal,3,57,84
+635,Bell tree,bs_metal_bell_tree,Drums,Metal,3,57,84
+636,Finger cymbal,bs_metal_finger_cymbal,Drums,Metal,3,57,55
+637,Gong,bs_metal_gong,Drums,Metal,3,57,52
+638,Anvil,bs_metal_anvil,Drums,Metal,3,57,56
+639,Concert bass drum,bs_metal_concert_bass,Drums,Metal,3,57,35
+640,Rope snare,bs_metal_rope_snare,Drums,Metal,3,57,38
+641,jazz kick,bs_hit_jazz_kick,Drums,Hit models,1,57,
+642,jazz snare,bs_hit_jazz_snare,Drums,Hit models,1,57,
+643,jazz ghost,bs_hit_jazz_ghost,Drums,Hit models,1,57,
+644,jazz rim,bs_hit_jazz_rim,Drums,Hit models,1,57,
+645,jazz cross,bs_hit_jazz_cross,Drums,Hit models,1,57,
+646,jazz tom hi,bs_hit_jazz_tom_hi,Drums,Hit models,1,57,
+647,jazz tom lo,bs_hit_jazz_tom_lo,Drums,Hit models,1,57,
+648,jazz hat closed,bs_hit_jazz_hat_closed,Drums,Hit models,1,57,
+649,jazz hat pedal,bs_hit_jazz_hat_pedal,Drums,Hit models,1,57,
+650,jazz hat open,bs_hit_jazz_hat_open,Drums,Hit models,1,57,
+651,jazz hat half,bs_hit_jazz_hat_half,Drums,Hit models,1,57,
+652,jazz ride,bs_hit_jazz_ride,Drums,Hit models,1,57,
+653,jazz bell,bs_hit_jazz_bell,Drums,Hit models,1,57,
+654,jazz crash,bs_hit_jazz_crash,Drums,Hit models,1,57,
+655,studio kick,bs_hit_studio_kick,Drums,Hit models,2,57,
+656,studio snare,bs_hit_studio_snare,Drums,Hit models,2,57,
+657,studio rim,bs_hit_studio_rim,Drums,Hit models,2,57,
+658,studio cross,bs_hit_studio_cross,Drums,Hit models,2,57,
+659,studio tom hi,bs_hit_studio_tom_hi,Drums,Hit models,2,57,
+660,studio tom mid,bs_hit_studio_tom_mid,Drums,Hit models,2,57,
+661,studio tom lo,bs_hit_studio_tom_lo,Drums,Hit models,2,57,
+662,studio hat closed,bs_hit_studio_hat_closed,Drums,Hit models,2,57,
+663,studio hat half,bs_hit_studio_hat_half,Drums,Hit models,2,57,
+664,studio hat open,bs_hit_studio_hat_open,Drums,Hit models,2,57,
+665,studio hat pedal,bs_hit_studio_hat_pedal,Drums,Hit models,2,57,
+666,studio ride,bs_hit_studio_ride,Drums,Hit models,2,57,
+667,studio bell,bs_hit_studio_bell,Drums,Hit models,2,57,
+668,studio crash,bs_hit_studio_crash,Drums,Hit models,2,57,
+669,funk snare,bs_hit_funk_snare,Drums,Hit models,3,57,
+670,funk rim,bs_hit_funk_rim,Drums,Hit models,3,57,
+671,funk cross,bs_hit_funk_cross,Drums,Hit models,3,57,
+672,funk hat closed,bs_hit_funk_hat_closed,Drums,Hit models,3,57,
+673,stage kick,bs_hit_stage_kick,Drums,Hit models,3,57,
+674,stage snare,bs_hit_stage_snare,Drums,Hit models,3,57,
+675,stage rim,bs_hit_stage_rim,Drums,Hit models,3,57,
+676,stage tom hi,bs_hit_stage_tom_hi,Drums,Hit models,3,57,
+677,stage tom mid,bs_hit_stage_tom_mid,Drums,Hit models,3,57,
+678,stage tom lo,bs_hit_stage_tom_lo,Drums,Hit models,3,57,
+679,stage hat,bs_hit_stage_hat,Drums,Hit models,3,57,
+680,stage hat open,bs_hit_stage_hat_open,Drums,Hit models,3,57,
+681,stage hat pedal,bs_hit_stage_hat_pedal,Drums,Hit models,3,57,
+682,stage ride,bs_hit_stage_ride,Drums,Hit models,3,57,
+683,stage bell,bs_hit_stage_bell,Drums,Hit models,4,57,
+684,stage crash,bs_hit_stage_crash,Drums,Hit models,4,57,
+685,jazz snare off,bs_hit_jazz_snare_off,Drums,Hit models,4,57,
+686,brush tap,bs_hit_brush_tap,Drums,Hit models,4,57,
+687,brush main,bs_hit_brush_main,Drums,Hit models,4,57,
+688,brush edge,bs_hit_brush_edge,Drums,Hit models,4,57,
+689,brush dig,bs_hit_brush_dig,Drums,Hit models,4,57,
+690,brush sweep,bs_hit_brush_sweep,Drums,Hit models,4,57,
+691,brush tom hi,bs_hit_brush_tom_hi,Drums,Hit models,4,57,
+692,brush tom mid,bs_hit_brush_tom_mid,Drums,Hit models,4,57,
+693,brush tom lo,bs_hit_brush_tom_lo,Drums,Hit models,4,57,
+694,splash,bs_hit_splash,Drums,Hit models,4,57,
+695,clap,bs_hit_clap,Drums,Hit models,4,57,
+696,shaker,bs_hit_shaker,Drums,Hit models,4,57,
+697,cowbell,bs_hit_cowbell,Drums,Hit models,5,57,
+698,concert bass,bs_hit_concert_bass,Drums,Hit models,5,57,
+699,rope snare,bs_hit_rope_snare,Drums,Hit models,5,57,
+700,triangle open,bs_hit_triangle_open,Drums,Hit models,5,57,
+701,triangle muted,bs_hit_triangle_muted,Drums,Hit models,5,57,
+702,gong,bs_hit_gong,Drums,Hit models,5,57,
+703,anvil,bs_hit_anvil,Drums,Hit models,5,57,
+704,finger cymbal,bs_hit_finger_cymbal,Drums,Hit models,5,57,
+705,bell tree,bs_hit_bell_tree,Drums,Hit models,5,57,
+706,mark tree,bs_hit_mark_tree,Drums,Hit models,5,57,
+707,sleigh bells,bs_hit_sleigh_bells,Drums,Hit models,5,57,
+708,ratchet,bs_hit_ratchet,Drums,Hit models,5,57,
+709,frame drum,bs_hit_frame_drum,Drums,Hit models,5,57,
+710,frame drum muted,bs_hit_frame_drum_muted,Drums,Hit models,5,57,
+711,darbuka,bs_hit_darbuka,Drums,Hit models,6,57,
+712,darbuka tek,bs_hit_darbuka_tek,Drums,Hit models,6,57,
+713,conga,bs_hit_conga,Drums,Hit models,6,57,
+714,conga slap,bs_hit_conga_slap,Drums,Hit models,6,57,
+715,bongo,bs_hit_bongo,Drums,Hit models,6,57,
+716,bongo hi,bs_hit_bongo_hi,Drums,Hit models,6,57,
+717,tambourine,bs_hit_tambourine,Drums,Hit models,6,57,
+718,tambourine shake,bs_hit_tambourine_shake,Drums,Hit models,6,57,
+719,woodblock,bs_hit_woodblock,Drums,Hit models,6,57,
+720,claves,bs_hit_claves,Drums,Hit models,6,57,
+721,folk shaker,bs_hit_folk_shaker,Drums,Hit models,6,57,
+722,Metal kick,bs_v2_kick,Drums,Metal hits,1,57,
+723,Metal snare1,bs_v2_snare1,Drums,Metal hits,1,57,
+724,Metal snare2,bs_v2_snare2,Drums,Metal hits,1,57,
+725,Metal cross,bs_v2_cross,Drums,Metal hits,1,57,
+726,Metal tom hi,bs_v2_tom_hi,Drums,Metal hits,1,57,
+727,Metal tom mid,bs_v2_tom_mid,Drums,Metal hits,1,57,
+728,Metal tom lo,bs_v2_tom_lo,Drums,Metal hits,1,57,
+729,Metal hat tight,bs_v2_hat_tight,Drums,Metal hits,1,57,
+730,Metal hat closed,bs_v2_hat_closed,Drums,Metal hits,1,57,
+731,Metal hat half,bs_v2_hat_half,Drums,Metal hits,1,57,
+732,Metal hat open,bs_v2_hat_open,Drums,Metal hits,1,57,
+733,Metal hat pedal,bs_v2_hat_pedal,Drums,Metal hits,1,57,
+734,Metal ride,bs_v2_ride,Drums,Metal hits,1,57,
+735,Metal ride bell,bs_v2_ride_bell,Drums,Metal hits,1,57,
+736,Metal crash1,bs_v2_crash1,Drums,Metal hits,2,57,
+737,Metal crash2,bs_v2_crash2,Drums,Metal hits,2,57,
+738,Metal splash,bs_v2_splash,Drums,Metal hits,2,57,
+739,Metal china,bs_v2_china,Drums,Metal hits,2,57,
+740,Wire Stir,bs_brush_stir,Drums,Brushes,1,57,
+741,Wire Sweep,bs_brush_sweep,Drums,Brushes,1,57,
+742,Wire Flutter,bs_brush_flutter,Drums,Brushes,1,57,
+743,Wire Dig,bs_brush_dig,Drums,Brushes,1,57,
+744,Pad Kick,bs_pad_kick,Drums,Score pads,1,57,
+745,Pad Closed Hat,bs_pad_closed_hat,Drums,Score pads,1,57,
+746,Pad Open Hat,bs_pad_open_hat,Drums,Score pads,1,57,
+747,Pad Rim,bs_pad_rim,Drums,Score pads,1,57,
+748,Pad Clap,bs_pad_clap,Drums,Score pads,1,57,
+749,Pad Flip,bs_pad_flip,Drums,Score pads,1,57,
+750,Pad Lock,bs_pad_lock,Drums,Score pads,1,57,
+751,Pad Switch,bs_pad_switch,Drums,Score pads,1,57,
+752,Pad Ratchet,bs_pad_ratchet,Drums,Score pads,1,57,
+753,Pad Tick,bs_pad_tick,Drums,Score pads,1,57,
+754,Pad Slide,bs_pad_slide,Drums,Score pads,1,57,
+755,Pad Wave,bs_pad_wave,Drums,Score pads,1,57,
+756,Pad Thock,bs_pad_thock,Drums,Score pads,1,57,
+757,Pad Shutter,bs_pad_shutter,Drums,Score pads,1,57,
+758,Pad Swoosh,bs_pad_swoosh,Drums,Score pads,2,57,
+759,Pad Roll,bs_pad_roll,Drums,Score pads,2,57,
+760,Pad Tension Riser,bs_pad_tension_riser,Drums,Score pads,2,57,
+761,Black Ink,bs_switch_blackink,Foley,Switches,1,57,
+762,Cream,bs_switch_cream,Foley,Switches,1,57,
+763,Holy Panda,bs_switch_holypanda,Foley,Switches,1,57,
+764,Box Navy,bs_switch_boxnavy,Foley,Switches,1,57,
+765,Topre,bs_switch_topre,Foley,Switches,1,57,
+766,MX Brown,bs_switch_mxbrown,Foley,Switches,1,57,
+767,Alpaca,bs_switch_alpaca,Foley,Switches,1,57,
+768,MX Blue,bs_switch_mxblue_ks,Foley,Switches,1,57,
+769,SFX Kit,bs_switch_sfxkit_kb,Foley,Switches,1,57,
+770,Laptop Scissor,bs_switch_laptop_scissor,Foley,Switches,1,57,
+771,UI Click,bs_tap_ui_click,Foley,Tactile,1,57,
+772,Detent,bs_tap_detent,Foley,Tactile,1,57,
+773,Toggle On,bs_tap_toggle_on,Foley,Tactile,1,57,
+774,Toggle Off,bs_tap_toggle_off,Foley,Tactile,1,57,
+775,Lock Latch,bs_tap_lock_latch,Foley,Tactile,1,57,
+776,Shutter,bs_tap_shutter,Foley,Tactile,1,57,
+777,Pop Bubble,bs_tap_pop_bubble,Foley,Tactile,1,57,
+778,Pop In,bs_tap_pop_in,Foley,Tactile,1,57,
+779,Pop Out,bs_tap_pop_out,Foley,Tactile,1,57,
+780,Wood Tap,bs_tap_wood_tap,Foley,Impacts,1,57,
+781,Glass Tap,bs_tap_glass_tap,Foley,Impacts,1,57,
+782,Metal Tap,bs_tap_metal_tap,Foley,Impacts,1,57,
+783,Soft Thud,bs_tap_soft_thud,Foley,Impacts,1,57,
+784,Paper Slide,bs_tap_paper_slide,Foley,Impacts,1,57,
+785,Sub Drop,bs_tap_sub_drop,Foley,Impacts,1,57,
+786,Micro Riser,bs_tap_micro_riser,Foley,Impacts,1,57,
+787,Bgrep Thock,bs_tap_bgrep_thock,Foley,Impacts,1,57,
+788,Tab Switch,bs_tap_tab_switch,Foley,Impacts,1,57,
+789,Whoosh,bs_air_whoosh,Foley,Whooshes,1,57,
+790,Swish,bs_air_swish,Foley,Whooshes,1,57,
+791,Zip,bs_air_zip,Foley,Whooshes,1,57,
+792,Swipe,bs_air_swipe,Foley,Whooshes,1,57,
+793,Reverse Whoosh,bs_air_reverse_whoosh,Foley,Whooshes,1,57,
+794,Bgrep Motion,bs_air_bgrep_motion,Foley,Whooshes,1,57,
+795,Silk Cloth,bs_air_silk_cloth,Foley,Whooshes,1,57,
+796,Whip Snap,bs_air_whip_snap,Foley,Whooshes,1,57,
+797,Deep Sub Pass,bs_air_deep_sub_pass,Foley,Whooshes,1,57,
+798,Glass Sweep,bs_air_glass_sweep,Foley,Whooshes,1,57,
+799,Mech Tick,bs_kit_mech_tick,Foley,Foley kit,1,57,
+800,Flip Punch,bs_kit_flip_punch,Foley,Foley kit,1,57,
+801,Lock Thud,bs_kit_lock_thud,Foley,Foley kit,1,57,
+802,Tab Switch,bs_kit_tab_switch,Foley,Foley kit,1,57,
+803,Dial Ratchet,bs_kit_dial_ratchet,Foley,Foley kit,1,57,
+804,Bar Slide,bs_kit_bar_slide,Foley,Foley kit,1,57,
+805,Bar Wave,bs_kit_bar_wave,Foley,Foley kit,1,57,
+806,Thock,bs_kit_thock,Foley,Foley kit,1,57,
+807,Shutter,bs_kit_shutter,Foley,Foley kit,1,57,
+808,Swoosh,bs_kit_swoosh,Foley,Foley kit,1,57,
+809,Dial Roll,bs_kit_dial_roll,Foley,Foley kit,1,57,
+810,Click,bs_kit_click,Foley,Foley kit,1,57,
+811,Room Air,bs_kit_room_air,Foley,Foley kit,1,57,
+812,Snap Latch,bs_hardware_snap_latch,Foley,Hardware,1,57,
+813,Full Impact,bs_hardware_full_impact,Foley,Hardware,1,57,
+814,Mouse Down,bs_hardware_mouse_down,Foley,Hardware,1,57,
+815,Hand Snap,bs_hardware_hand_snap,Foley,Hardware,1,57,
+816,Clip,bs_hardware_clip,Foley,Hardware,1,57,
+817,Gear Ratchet,bs_hardware_gear_ratchet,Foley,Hardware,1,57,
+818,Slider,bs_hardware_slider,Foley,Hardware,1,57,
+819,Card Touch,bs_hardware_card_touch,Foley,Hardware,1,57,
+820,Bass Rumble,bs_hardware_bass_rumble,Foley,Hardware,1,57,
+821,Spring Whoosh,bs_spring_whoosh,Foley,Spring,1,57,
+822,Spring Swish,bs_spring_swish,Foley,Spring,1,57,
+823,Spring Zip,bs_spring_zip,Foley,Spring,1,57,
+824,Spring Swipe,bs_spring_swipe,Foley,Spring,1,57,
+825,Spring Reverse Whoosh,bs_spring_reverse_whoosh,Foley,Spring,1,57,
+826,Spring Bgrep Motion,bs_spring_bgrep_motion,Foley,Spring,1,57,
+827,Spring Silk Cloth,bs_spring_silk_cloth,Foley,Spring,1,57,
+828,Spring Whip Snap,bs_spring_whip_snap,Foley,Spring,1,57,
+829,Spring Deep Sub Pass,bs_spring_deep_sub_pass,Foley,Spring,1,57,
+830,Spring Glass Sweep,bs_spring_glass_sweep,Foley,Spring,1,57,

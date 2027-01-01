@@ -16,6 +16,14 @@
 | [![Studio showing a suspended crystal, three lights and the shot timeline](docs/images/stage.png)](docs/images/stage.png) | [![Native Film with the FirstLight source, five local films and build controls](docs/images/native.png)](docs/images/native.png) |
 | Adjust the lights in the inspector, set keyframes and preview the shot. | Inspect a film’s Blood source, build it and verify the take before rendering. |
 
+## Add a sound at the playhead
+
+Bloodline 0.9.4 adds **717 sounds and presets** from [Blood Sound](https://github.com/anomalyco/blood-sound). In **Media**, open a video, move to a frame and click **Sounds** next to **Director**. Choose Models, Drums or Foley, then pick a family. Use the arrows to browse longer lists.
+
+Set the duration, pitch, intensity and room or tape setting. Click **Preview** to listen and **Add at frame** to place the clip. Undo and redo work on these edits. Keep the 48 kHz stereo WAVs in `exports/Blood Sound` with the cut when moving a project.
+
+[Browse the 717 choices](docs/Blood-Sound.csv) by family and page. The Rack slot and score key columns link the same sounds to [Bloodsynth](https://github.com/LordEmonad/bloodsynth). No separate synth installation is needed.
+
 ## Example films
 
 Both films ship as editable Blood programs. Open **Native Film** and choose a film to inspect its source.
