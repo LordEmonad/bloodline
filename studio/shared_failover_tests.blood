@@ -10,13 +10,13 @@ priv fn failover_fixture() -> Studio needs {std.sys.Fs} fails {std.sys.IoError} 
         std.sys.Fs.make_dir_all(dir)?
     }
     std.sys.Fs.write_atomic("native/Shot/film.blood","take")?
-    std.sys.Fs.write_atomic("native/Shot/film","binary")?
+    std.sys.Fs.write_atomic("native/Shot/$FILM_FILE","binary")?
     let files:Vec<TakeFile>=[]
     for name in ["take.json","film.blood"] {
         std.sys.Fs.write_atomic("$root/$name","take")?
         let _=take_record(mut files,"$root/$name")
     }
-    let bin:Option<std.sys.Stat>=.Some(std.sys.Fs.lstat("native/Shot/film")?)
+    let bin:Option<std.sys.Stat>=.Some(std.sys.Fs.lstat("native/Shot/$FILM_FILE")?)
     let stamp=dispatch.digest("review")
     let take=ReadyTake {id:77,frames:360,files:move files,image:bin,source:dispatch.digest("take"),
         values:"[]",key:stamp.clone()}

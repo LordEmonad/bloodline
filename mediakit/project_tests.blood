@@ -80,11 +80,15 @@ test "delivered movie requires picture, exact rate, length, dimensions and linke
     assert !correct_output(result.replace("8,","9,"),cut,true)?
 }
 
-test "Mac media paths reject foreign drives, mixed separators and ambiguous roots" {
-    for path in [r#"C:\Users\Me\Example Clip.MP4"#, "D:/cut.json", r#"/Volumes/Media\clip.mov"#,
-                 "//server/share/movie.mp4", "/Volumes//Media/clip.mov", "/Volumes/Media/./clip.mov"] {
+test "Media paths accept native drives and reject device names, streams and ambiguous roots" {
+    let win=std.os.target() is .Windows
+    assert local_media(r#"C:\Users\Me\Example Clip.MP4"#,true)==win
+    assert local_media("D:/cut.json",true)==win
+    assert audio_file(r#"D:\Audio\VO Take 4.WAV"#)==win
+    assert linked_path(r#"D:\video\scene.json"#)==win
+    for path in [r#"/Volumes/Media\clip.mov"#,"//server/share/movie.mp4","/Volumes//Media/clip.mov",
+        "/Volumes/Media/./clip.mov","C:clip.mov","D:/NUL.mp4","D:/a.mov:stream.mp4",
+        r#"D:\..\escape.mov"#,r#"\\?\C:\movie.mp4"#,r#"C:\dir\\movie.mp4"#] {
         assert !local_media(path,true)
     }
-    assert !audio_file(r#"D:\Audio\VO Take 4.WAV"#)
-    assert !linked_path(r#"D:\video\scene.json"#)
 }

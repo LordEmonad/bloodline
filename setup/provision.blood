@@ -19,6 +19,7 @@ priv fn native_sources() needs {std.sys.Fs,std.sys.Process,std.sys.Stdio} fails 
         std.sys.Fs.rename(tmp,root)?
     }
     pin(root,NATIVE_LIBRARY)?
+    dir("$root/target")?
     require(read("$root/scripts/BLOOD_SHA")?.trim()==BLOOD,"Library compiler revision mismatch")?
     package_tree(root,["abi","ui","audio","color","timeline","noise","math","materials","motion"],true)?
 }

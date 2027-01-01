@@ -42,6 +42,13 @@ jobs:
           .tools\setup.exe fetch || exit /b 1
           .tools\setup.exe preview || exit /b 1
           Bloodline.exe --version || exit /b 1
+          for %%p in (project project_render project_varispeed) do if not exist ".engine\target\%%p.exe" exit /b 1
+          for %%p in (sheet qa) do if not exist ".native-engine\target\%%p.exe" exit /b 1
+          copy /y native\FirstLight\film.blood .runtime\101.source >nul || exit /b 1
+          dist\native.exe 101 FirstLight build cpu || exit /b 1
+          copy /y native\FirstLight\film.blood .runtime\102.source >nul || exit /b 1
+          dist\native.exe 102 FirstLight render cpu @range=0-2 @delivery=1920x1080@60 || exit /b 1
+          .engine\target\win\bin\ffmpeg.exe -nostdin -v error -xerror -i exports\102-native.mp4 -map 0:v -f null - || exit /b 1
           Bloodline.exe --screenshot empty "%RUNNER_TEMP%\editor.png" || exit /b 1
           pushd .engine
           set "PATH=%CD%\target\win\bin;%PATH%"

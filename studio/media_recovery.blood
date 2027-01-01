@@ -7,9 +7,19 @@ priv fn recovery_file(s:Studio) -> str {
 // The timeline may contain external audio and multiple picture sources.
 // Check local references before offering recovery. The worker still runs
 // the full Bloodshot project preflight when the user reopens the edit.
+priv fn recovery_components(path:str) -> str {
+    if std.os.target() is .Windows && path.len()>=4 && std.text.is_ascii_alpha(path.byte(0)) &&
+        path.byte(1)==':' && std.path.is_fully_qualified_win(path) {
+        return path[3..path.len()].clone().replace("\\","/")
+    }
+    if !path.starts_with("/") || path.contains("\\") {return ""}
+    path[1..path.len()].clone()
+}
+
 priv fn recovery_drive_path(path:str) -> bool {
-    if !path.starts_with("/") || path.contains(":") || path.contains("\\") {return false}
-    for part in path[1..path.len()].clone().split("/") {if part.is_empty() || part=="." || part==".." {return false}}
+    let tail=recovery_components(path)
+    if tail.is_empty() || tail.contains(":") {return false}
+    for part in tail.split("/") {if part.is_empty() || part=="." || part==".." {return false}}
     true
 }
 
@@ -38,7 +48,7 @@ priv fn recovery_comp(item:std.json.Cursor) -> bool fails {std.json.Bad} {
     for ch in path.chars() {
         if ch<32 || ch=='"' || ch=='<' || ch=='>' || ch=='?' || ch=='*' || ch=='|' {return false}
     }
-    for part in path[1..path.len()].clone().replace("\\","/").split("/") {
+    for part in recovery_components(path).split("/") {
         if part.is_empty() || part.ends_with(".") || part.ends_with(" ") || part.lower()==".runtime" {return false}
         let stem=part.split(".")[0].trim().lower()
         if stem=="nul" || stem=="prn" || stem=="aux" || stem=="con" ||

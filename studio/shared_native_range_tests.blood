@@ -5,9 +5,9 @@ test "a user can review a local native range without a paired worker or a regist
         let s=Studio {project:initial(),show_native:true,trace_mode:"auto"}
         std.sys.Fs.make_dir_all("native/Local")?
         std.sys.Fs.write_atomic("native/Local/film.blood","local")?
-        std.sys.Fs.write_atomic("native/Local/film","binary")?
+        std.sys.Fs.write_atomic("native/Local/$FILM_FILE","binary")?
         s.native=NativeView {slug:"Local",source:"local",built:true,clean:true,clean_source:"local",clean_values:"[]",
-            trusted_binary:.Some(std.sys.Fs.lstat("native/Local/film")?),trusted_source:"local"}
+            trusted_binary:.Some(std.sys.Fs.lstat("native/Local/$FILM_FILE")?),trusted_source:"local"}
         assert film_direct(mut s,"/bs helios 100-102")
         assert s.native.range_open && !s.native.range_peer && s.native.range_text=="100-102"
         film_action(mut s,"native-range-send")
@@ -50,8 +50,8 @@ test "film recipes include actual source, approved resources and the verified de
         std.sys.Fs.make_dir_all("native/Shot/assets")?
         let code="film\r\n"
         std.sys.Fs.write_atomic("native/Shot/film.blood",code)?
-        std.sys.Fs.write_atomic("native/Shot/film","pinned")?
-        let bin=std.sys.Fs.lstat("native/Shot/film")?
+        std.sys.Fs.write_atomic("native/Shot/$FILM_FILE","pinned")?
+        let bin=std.sys.Fs.lstat("native/Shot/$FILM_FILE")?
         let n=NativeView {slug:"Shot",built:true,source:code.clone(),trusted_source:code.clone(),
             trusted_binary:.Some(bin),clean:true,clean_source:code.clone(),clean_values:"[]"}
         let a=dispatch.digest("first")

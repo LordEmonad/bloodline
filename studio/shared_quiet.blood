@@ -141,7 +141,7 @@ priv fn quiet_start(mut s:Studio) needs {std.sys.Process,std.sys.Fs} {
     if root.is_empty() || !project_directory(".runtime") || !project_directory("dist") ||
         !project_directory("exports") {notify(mut s,"Check the local workspace.");return}
     let .Ok(helper)=try std.sys.Fs.read_regular_bounded_nofollow("dist/helios",4000000) else {return}
-    let .Ok(film)=try std.sys.Fs.read_regular_bounded_nofollow("native/${n.slug}/film",67108864) else {return}
+    let .Ok(film)=try std.sys.Fs.read_regular_bounded_nofollow("native/${n.slug}/$FILM_FILE",67108864) else {return}
     if dispatch.digest(helper.view_of())!=COMPUTE_IMAGE || !trusted_film(n) ||
         (try std.sys.Fs.create_dir_mode(dir,448)) is .Err {notify(mut s,"Helper or film changed.");return}
     let t=now_ms()

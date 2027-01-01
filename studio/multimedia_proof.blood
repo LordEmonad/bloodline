@@ -1,4 +1,5 @@
-/// Headless integration test for the 60 fps Pinball and Skate source loops.
+/// Headless integration tests for the Studio regression movie and the
+/// 60 fps Pinball and Skate source loops.
 /// Run from a staged Bloodline copy containing .multimedia-proof, local tools,
 /// assets and the editor. Inputs are read only. All writes stay in staging.
 namespace studio.multimedia_proof
@@ -50,7 +51,9 @@ priv fn save(mut s:studio.Studio,mut sh:ui.Window,op:str,ext:str) -> str
 /// Bloodshot through the same media_action and media_tick path as the UI.
 priv fn decode(tool:str,move args:Vec<str>) -> str
     needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
-    let cmd=std.sys.command(std.sys.Fs.resolve("/opt/homebrew/opt/ffmpeg-full/bin/$tool")?)
+    let exe=if std.os.target() is .Windows {".engine/target/win/bin/$tool.exe"}
+        else {"/opt/homebrew/opt/ffmpeg-full/bin/$tool"}
+    let cmd=std.sys.command(std.sys.Fs.resolve(exe)?)
     cmd.args=move args
     cmd.timeout_ns=120_000_000_000
     let result=std.sys.Process.run(cmd) catch {
@@ -279,6 +282,44 @@ priv fn exercise(mut s:studio.Studio,mut sh:ui.Window,pin:str,skate:str,bed:str,
     require(moved_ok,"Moving the inset did not restore the right-hand source")?
 }
 
+// The Studio regression exports a fresh 60-frame scene. Drive the Media
+// controls with it, then verify a new delivery using an independent decoder.
+priv fn regression_movie(mut s:studio.Studio,mut sh:ui.Window,input:str)
+    needs {ui.WindowHost,studio.SoundHost,std.sys.Fs,std.sys.Process,std.sys.Clock,std.sys.Stdio}
+    fails {std.sys.IoError} {
+    let original=std.json.encode(s.project)
+    s.show_media=true
+    step(mut s,mut sh,"media-open",0,input)?
+    require(s.media.frames==60 && s.media.cut.audio && s.media.cut.rate==24*s.media.cut.scale,
+        "Expected the 24 fps, 60-frame regression movie with audio")?
+    step(mut s,mut sh,"media-scrub",23)?
+    let frame=decoded_frame(input,23)?
+    let still=save(mut s,mut sh,"media-still",".png")?
+    let pixels=load_png(mut sh,still)?
+    compare_frame("Source vs still",frame.view_of(),pixels.view_of(),10.0)?
+    step(mut s,mut sh,"media-trim-out")?
+    require(s.media.frames==24,"Trim did not include frame 23")?
+    let edit=save(mut s,mut sh,"media-save",".json")?
+    step(mut s,mut sh,"media-undo")?
+    require(s.media.frames==60,"Undo did not recover the source duration")?
+    step(mut s,mut sh,"media-open",0,edit)?
+    require(s.media.frames==24,"Reopening lost the trim")?
+    step(mut s,mut sh,"media-scrub",23)?
+    let movie=save(mut s,mut sh,"media-export",".mp4")?
+    let last=decoded_frame(movie,23)?
+    compare_frame("Source vs exported last frame",frame.view_of(),last.view_of(),10.0)?
+    let count=decode("ffprobe",["-v","error","-count_frames","-select_streams","v:0",
+        "-show_entries","stream=nb_read_frames","-of","csv=p=0",movie.clone()])?
+    require(count=="24","Expected exactly 24 frames after trim")?
+    let audio=decode("ffprobe",["-v","error","-select_streams","a:0",
+        "-show_entries","stream=sample_rate,channels","-of","csv=p=0",movie.clone()])?
+    require(audio=="48000,2","Expected 48 kHz stereo audio")?
+    let _=decode("ffmpeg",["-nostdin","-v","error","-xerror","-i",movie.clone(),"-map","0:v","-map","0:a","-f","null","-"])?
+    require(original==std.json.encode(s.project),"Media changed Studio")?
+    screenshot(mut s,mut sh,"media-round-trip")?
+    std.sys.Stdio.eprintln("PASS independent decode of the 24-frame Media export")
+}
+
 pub fn main() -> u8 {
     provide {ui.WindowHost,studio.SoundHost,std.sys.Host} {
         let args=std.os.args()
@@ -295,6 +336,10 @@ pub fn main() -> u8 {
         try {
             std.sys.Fs.make_dir_all("evidence")?
             std.sys.Fs.make_dir_all(".runtime")?
+            if args[0]=="--regression" {
+                regression_movie(mut s,mut sh,std.sys.Fs.resolve(args[1])?)?
+                return 0
+            }
             let pin=std.sys.Fs.resolve(args[0])?
             let skate=std.sys.Fs.resolve(args[1])?
             let bed=std.sys.Fs.resolve("assets/default.wav")?

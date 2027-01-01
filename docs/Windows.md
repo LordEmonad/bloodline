@@ -2,7 +2,7 @@
 
 ## Preview scope
 
-Build the Studio editor, Library, local worker and stock Bloodshot renderer from the same source revision as the Mac alpha. This path verifies the Windows editor and a CPU frame. It also builds the Media and Director helpers. It does not install the separate Media project renderer, custom trace patches, connected providers, cross-machine dispatch or production Native Film toolchain. Use a **copy** of your project and original media. Keep the Mac export workflow for delivery.
+Build Studio, Library, the local worker, Media and Native Film from the same Blood sources as the Mac alpha. The Windows preview uses the pinned stock Bloodshot hosts and FFmpeg. Work on **copies** of your projects and media. Keep the Mac export workflow for production delivery.
 
 ## Build from a fresh checkout
 
@@ -34,6 +34,14 @@ if ($LASTEXITCODE) { throw 'Editor build failed' }
 
 The fetch step uses pinned Blood, two Bloodshot revisions, the upstream Windows host setup, FFmpeg, wgpu and zlib. The offline preview build generates the Library index and builds the editor beside its dependencies. Leave those files together. Start the desktop with `.\Bloodline.exe`. Close the editor before rebuilding. The older full build and portable actions need additional inputs outside this source preview.
 
+## Try a local edit
+
+- **Studio** — Open a shipped example, seek, play and export a short MP4.
+- **Media** — Drop a local MP4 into the editor. Trim it, save the cut, undo, reopen and export. Keep the referenced files available. Moving a cut between computers may require relinking its original media.
+- **Native Film** — Start Studio from the x64 build shell. Inspect the FirstLight Blood source before choosing Build. Native films are unsandboxed programs. Only build and run code you trust. Verify the current settings before exporting. The preview supports CPU renders, PNG stills, EXR plates and MP4. A 1080p60 range export is silent.
+
+The public Windows build omits private trace patches, the Mac sampler adapter, MetalRT pixel inspection, connected providers and cross-machine dispatch. Director helpers are included. The source preview requires a local toolchain and has no standalone installer.
+
 ## Check the same revision on Mac and Windows
 
-Push focused changes to a branch and compare `git rev-parse HEAD` on both machines. If a checkout contains edits, leave it alone and use a separate clean checkout. Run the [Mac source checks](../README.md#build-from-a-fresh-checkout) and [Windows checks](../.github/workflows/windows.yml) on that commit. The Windows job captures an editor image, asks Bloodshot for an independent still and runs the five native package suites. A real-device pass still needs file drops, audio seek, display scaling, project recovery and a complete export.
+Push focused changes to a branch and compare `git rev-parse HEAD` on both machines. If a checkout contains edits, leave it alone and use a separate clean checkout. Run the [Mac source checks](../README.md#build-from-a-fresh-checkout) and [Windows checks](../.github/workflows/windows.yml) on that commit. The Windows job captures an editor image, asks Bloodshot for an independent still, decodes a short FirstLight range and runs the five native package suites. A real-device pass still needs file drops, audio seek, display scaling, project recovery and a complete export.

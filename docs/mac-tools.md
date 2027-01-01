@@ -39,3 +39,21 @@ host=.engine/target/bloodline.next/bloodline
 shasum -a 256 "$host"
 xcrun vtool -show-build "$host"
 ```
+
+### Compare with a previously working Mac
+
+Before running a build, keep a private copy of the working checkout and its installed renderer. Run these read-only checks at the repository root. Keep the installed file separate from any rejected candidate in `bloodline.next`.
+
+```sh
+host=.engine/target/bloodline
+git rev-parse HEAD
+shasum -a 256 "$host"
+stat -f '%z bytes' "$host"
+xcrun vtool -show-build "$host"
+xcrun dwarfdump --uuid "$host"
+xcodebuild -version
+xcrun --sdk macosx --show-sdk-path
+.tools/blood/bin/blood --version
+```
+
+Share the text results privately, omitting personal paths. The installed file and its metadata describe the old build. The selected SDK and compiler describe the current shell and may have changed since that build. Keep the executable private. A mismatch still blocks installation.

@@ -96,10 +96,12 @@ test "Selects queues one append while seeking, guarded by exact rate and current
     }
 }
 
-test "Selects keeps Mac ranges local and rejects foreign or unsafe source paths" {
+test "Selects accepts local platform paths and rejects unsafe source ranges" {
     let valid=SelectRange {name:"First",path:"/Volumes/Media/Rushes/A.mov",first:81,frames:10,rate:24,scale:1}
     assert select_range_ok(valid)
-    for bad in [r#"D:\Rushes\A.mov"#, "/Volumes/Media/../A.mov", "//host/media/A.mov", "file:///Volumes/Media/A.mov"] {
+    let drive=SelectRange {path:r#"D:\Rushes\A.mov"#,..valid.clone()}
+    assert select_range_ok(drive)==(std.os.target() is .Windows)
+    for bad in [r#"D:\Rushes\..\A.mov"#,r#"D:relative.mov"#, "/Volumes/Media/../A.mov", "//host/media/A.mov", "file:///Volumes/Media/A.mov"] {
         assert !select_range_ok(SelectRange {path:bad.clone(),..valid.clone()})
     }
 }

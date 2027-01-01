@@ -24,7 +24,7 @@ priv fn path_map(path:str, intent:PathIntent, folder:str) -> PathMap
     let paths=PathMap {intent,base:move base}
     if intent is .Replace || intent is .Missing {
         let dir=if folder.ends_with("/") {folder[0..folder.len()-1].clone()} else {folder.clone()}
-        if !disk_link(dir) || "/$dir/".lower().contains("/.runtime/") || std.sys.Fs.lstat(dir)?.kind!=.Dir {
+        if !disk_link(dir) || "/$dir/".replace("\\","/").lower().contains("/.runtime/") || std.sys.Fs.lstat(dir)?.kind!=.Dir {
             fail std.sys.io(.Invalid,"Choose a local media folder outside the runtime directory")
         }
         // APFS often resolves a case mismatch silently. Compare with real
@@ -61,7 +61,7 @@ priv fn portable_exists(base:str, relative:str) -> bool needs {std.sys.Fs} fails
 
 priv fn portable_target(mut paths:PathMap, original:str, linked:bool) -> str
     needs {std.sys.Fs} fails {std.sys.IoError} {
-    let relative=!original.starts_with("/")
+    let relative=!original.starts_with("/") && !drive_link(original)
     let tail=if original.starts_with("./") {original[2..original.len()].clone()} else {original.clone()}
     if relative && (!disk_link("/$tail") || "/$tail".lower().contains("/.runtime/")) {
         fail std.sys.io(.Invalid,"Relative links must stay inside the saved cut folder")
@@ -72,7 +72,7 @@ priv fn portable_target(mut paths:PathMap, original:str, linked:bool) -> str
     }
     if paths.intent is .Save {
         if relative {fail std.sys.io(.Invalid,"Unresolved link in working revision")}
-        let local=std.path.relative(paths.base,file)
+        let local=std.path.relative(paths.base,file).replace("\\","/")
         if disk_link("/$local") && !"/$local".lower().contains("/.runtime/") && portable_exists(paths.base,local)? {
             return move local
         }

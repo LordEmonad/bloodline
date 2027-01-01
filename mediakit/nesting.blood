@@ -2,9 +2,20 @@ namespace mediakit
 
 // Saved cuts carry absolute media links and self-contained clip edits.
 // Never pass through an unvalidated child JSON, file URI or device path.
+priv fn drive_link(path:str) -> bool {
+    std.os.target() is .Windows && path.len()>=4 && std.text.is_ascii_alpha(path.byte(0)) &&
+        path.byte(1)==':' && std.path.is_fully_qualified_win(path)
+}
+
 priv fn disk_link(path: str) -> bool {
+    if drive_link(path) {
+        return disk_link_tail(path[3..path.len()].clone().replace("\\","/"))
+    }
     if !path.starts_with("/") || path.contains("\\") {return false}
-    let tail = path[1..path.len()].clone()
+    disk_link_tail(path[1..path.len()].clone())
+}
+
+priv fn disk_link_tail(tail:str) -> bool {
     for ch in tail.chars() {
         if ch < 32 || ch == ':' || ch == '<' || ch == '>' || ch == '"' || ch == '|' || ch == '?' || ch == '*' {
             return false

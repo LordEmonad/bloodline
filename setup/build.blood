@@ -128,9 +128,14 @@ priv fn build_tools()
     binary(".engine", "tools.catalog.main", "tool-catalog")?
     binary(".engine", "bloodshot.track_points.main", "track_points")?
     binary(".engine", "bloodshot.measure_cli.main", "measure")?
+    build_varispeed(".engine")?
+}
+
+priv fn build_varispeed(root:str)
+    needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Problem, std.sys.IoError } {
     let target = "${local_build()?}/.engine/project_varispeed.exe"
     let cmd = std.sys.command(setting(read("$HOST/env.ps1")?, "CC")?)
-    cmd.cwd = std.sys.Fs.resolve(".engine")?
+    cmd.cwd = std.sys.Fs.resolve(root)?
     cmd.env = .Some(compiler_env(true)?)
     cmd.args = ["-std=c23", "-Wall", "-Wextra", "-Werror", "-O3", "scripts/project/varispeed.c",
                 "--rtlib=compiler-rt", "-o", target.clone()]

@@ -10,7 +10,7 @@ priv const ORBIT_IMAGE:str="4f69cade6b5128e506a8af3b6290c0733fc2784af9c70c850978
 priv fn orbit_trust(mut n:NativeView) -> bool needs {std.sys.Fs} {
     if n.slug!="OrbitSix" || dispatch.digest(n.source)!=ORBIT_SOURCE ||
         !project_directory("native") || !project_directory("native/OrbitSix") {return false}
-    let path="native/OrbitSix/film"
+    let path="native/OrbitSix/$FILM_FILE"
     let .Ok(st)=try std.sys.Fs.lstat(path) else {return false}
     let .Ok(bin)=try std.sys.Fs.read_regular_bounded_nofollow(path,8388608) else {return false}
     if dispatch.digest(bin.view_of())!=ORBIT_IMAGE {return false}

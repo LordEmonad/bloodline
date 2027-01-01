@@ -78,9 +78,9 @@ test "review dispatch cannot replace an existing folder or accept an untrusted b
         let copy = "namespace bloodshot.custom_film\n"
         for dir in [".runtime","native/Shot",".native-engine/target","exports/37-review"] {std.sys.Fs.make_dir_all(dir)?}
         std.sys.write_text("exports/37-review/sheet.png","old")?
-        std.sys.write_text(".native-engine/target/sheet","sheet")?
+        std.sys.write_text(SHEET_TOOL,"sheet")?
         std.sys.write_text("native/Shot/film.blood",copy)?
-        std.sys.write_text("native/Shot/film","not reviewed")?
+        std.sys.write_text("native/Shot/$FILM_FILE","not reviewed")?
         for id in ["37","38"] {
             std.sys.write_text(".runtime/$id.source",copy)?
             assert dispatch([id.clone(),"Shot","review","auto","@delivery=1280x720@24","@frames=0,1,2,3"]) == 1

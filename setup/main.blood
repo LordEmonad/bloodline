@@ -2,6 +2,7 @@ namespace setup
 
 priv fn usage() needs { std.sys.Stdio } {
     log("Bloodline setup for Windows x64. Run from the repository root.")
+    log("  media    Build the preview Media tools from pinned source")
     log("  preview  Build the Windows Studio preview after fetch, using stock Bloodshot")
     log("  all      Fetch dependencies and build the studio and engine")
     log("  fetch    Download pinned dependencies and prepare the native host")
@@ -110,8 +111,11 @@ priv fn dispatch(command: str, slug: str)
             check_file("$HOST/env.ps1")?
             stage_film()?
             binary(".engine","bloodshot.bloodline.main","bloodline")?
+            preview_media()?
+            preview_review_tools()?
             build_editor()?
         }
+        "media" => preview_media()?
         "fetch" => fetch()?
         "shaders" => install_shaders()?
         "stage" => {

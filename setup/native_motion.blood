@@ -77,7 +77,7 @@ priv fn motion_report(output: std.sys.Output, fmt: MovieFormat, start: u64) -> M
 priv fn review_motion(cwd: str, stage: str, frames: [u64], fmt: MovieFormat) -> Option<MotionCheck>
     needs {std.sys.Process,std.sys.Fs,std.sys.Stdio,std.sys.Env} fails {std.sys.IoError,Rejected} {
     if !consecutive(frames) {return .None}
-    let bin = ".native-engine/target/qa"
+    let bin = QA_TOOL
     expect(regular(bin) && unused("$stage/motion.json"), "Missing Bloodshot QA tool or conflicting report.")?
     let cmd = std.sys.command(std.sys.Fs.resolve(bin)?)
     cmd.cwd = cwd.clone()

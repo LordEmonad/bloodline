@@ -69,7 +69,7 @@ test "native pick binds the reviewed source and binary and does not overwrite an
         std.sys.Fs.make_dir_all("native/Lamp")?
         std.sys.Fs.make_dir_all(".runtime")?
         std.sys.write_text("native/Lamp/film.blood",source)?
-        std.sys.write_text("native/Lamp/film","one")?
+        std.sys.write_text("native/Lamp/$FILM_FILE","one")?
         let point=pick_point("640,360")?
         let untrusted:Option<str>=try publish_pick("18","Lamp",source,48,point,PICK_HIT)
         assert untrusted.is_none() && unused(".runtime/18.pick")
@@ -83,7 +83,7 @@ test "native pick binds the reviewed source and binary and does not overwrite an
         let edited:Option<str>=try publish_pick("20","Lamp",source,48,point,PICK_HIT)
         assert edited.is_none() && unused(".runtime/20.pick")
         std.sys.write_text("native/Lamp/film.blood",source)?
-        std.sys.write_text("native/Lamp/film","different binary")?
+        std.sys.write_text("native/Lamp/$FILM_FILE","different binary")?
         let stale:Option<str>=try publish_pick("21","Lamp",source,48,point,PICK_HIT)
         assert stale.is_none() && unused(".runtime/21.pick")
     }
