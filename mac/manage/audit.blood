@@ -58,9 +58,9 @@ priv fn inspect(mut r:Inventory,root:str,name:str) needs {std.sys.Fs} fails {std
         if name=="assets/film/emo-mark.svg" {
             require(digest_file(path,65536)?=="dc7ee88b58a575cca2197082442ec6759a513da8ab74f450215a6a4b8de70683","Unexpected identity graphic")?
         } else if name=="docs/build-mac.svg" {
-            require(digest_file(path,65536)?=="e29efbe5bbd978651fd8720c0f5afdfbfe35c764c4b606c6e9cf87e26acdce37","Unexpected source distribution file $name")?
+            require(digest_file(path,65536)?=="0ec9e590d339c86d00b4b8a6a914c0f798344f41609ba0b774cc893b6d50fbf5","Unexpected source distribution file $name")?
         } else if name=="docs/build-windows.svg" {
-            require(digest_file(path,65536)?=="185c5b7651a6fa0ee6cf1a8c63fab1cb6357a04887ea073f5b2ae28e6fdc1dce","Unexpected source distribution file $name")?
+            require(digest_file(path,65536)?=="7bcd944b2d1de78adf0b54c046b9bdb634afcd31cce2981428f441f1e0ad4393","Unexpected source distribution file $name")?
         } else if name==".github/workflows/windows.yml" {
             require(digest_file(path,65536)?=="0147683b84ee8e5df436ae0c5c7335ef00a5d334f01518012cbba8a2638409fb","Unexpected source distribution file $name")?
         } else if name.ends_with(".blood") {source_file(mut r,name,read(path,16777216)?)}
