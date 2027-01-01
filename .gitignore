@@ -9,6 +9,11 @@
 !/CONTRIBUTING.md
 !/SECURITY.md
 !/NOTICE.md
+!/compatibility/
+/compatibility/*
+!/compatibility/windows/
+/compatibility/windows/*
+!/compatibility/windows/bloodline_cards.blood
 !/assets/
 !/docs/
 !/dispatch/

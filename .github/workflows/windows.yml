@@ -52,6 +52,11 @@ jobs:
           copy /y native\FirstLight\film.blood .runtime\103.source >nul || exit /b 1
           dist\native.exe 103 FirstLight review cpu @frames=0,1,2,3 @delivery=1280x720@24 || exit /b 1
           if not exist "exports\103-review\motion.json" exit /b 1
+          copy /y native\ExposureStudy\film.blood .runtime\104.source >nul || exit /b 1
+          dist\native.exe 104 ExposureStudy build cpu || exit /b 1
+          copy /y native\ExposureStudy\film.blood .runtime\105.source >nul || exit /b 1
+          dist\native.exe 105 ExposureStudy still cpu @frame=4 || exit /b 1
+          if not exist "exports\105-native\f4.png" exit /b 1
           .tools\setup.exe preview-zip || exit /b 1
           Bloodline.exe --screenshot empty "%RUNNER_TEMP%\editor.png" || exit /b 1
           pushd .engine

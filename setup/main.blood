@@ -108,12 +108,8 @@ priv fn dispatch(command: str, slug: str)
         "preview" => {
             // Source-only checkouts have the upstream renderer and no private
             // trace patches. Keep the full production pipeline separate.
-            stage_engine()?
-            check_file("$HOST/env.ps1")?
-            stage_film()?
-            binary(".engine","bloodshot.bloodline.main","bloodline")?
             preview_media()?
-            preview_review_tools()?
+            preview_studio_tools()?
             build_editor()?
         }
         "media" => preview_media()?

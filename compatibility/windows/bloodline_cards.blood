@@ -1,0 +1,451 @@
+/// Stage.card on Windows. Reconstruct each photographed plane in source
+/// pixels, then submit the premultiplied stack through Bloodshot's normal
+/// image path. The Windows image upload is SDR and the lens uses a bounded
+/// software pupil instead of the Metal mip pyramid and floating-point plate.
+namespace bloodshot
+
+priv const CARD_PIXELS_MAX: u64 = 8388608
+
+@derive(Copy)
+priv struct CardInk {
+    rgb: V3 = V3 {x:0.0,y:0.0,z:0.0}
+    a: f32 = 0.0
+}
+
+priv struct CardImage {
+    w: u64
+    h: u64
+    x: f32
+    y: f32
+    ink: Vec<CardInk>
+}
+
+@derive(Copy)
+priv struct CardAxes { dx: V3, dy: V3, corner: V3 }
+
+priv fn card_bad(detail: str) -> Error {err(ErrorKind.Verify,"Windows Stage.card · $detail")}
+
+priv fn card_filename(path:str, frame:u64) -> str {
+    if path.lower().ends_with(".png") {return path.clone()}
+    let name = "$frame"
+    while name.len() < 6 {name="0$name"}
+    if path.ends_with("/") || path.ends_with("\\") {return "$path$name.png"}
+    "$path/$name.png"
+}
+
+// Inverse planar projection. The denominator is reciprocal eye-space depth.
+// Angles are degrees, screen coordinates are measured in 1080p reference pixels.
+priv fn card_axes(lens: [f32], v: [f32], w:f32, h:f32) -> CardAxes fails {Error} {
+    let rad = std.f32.PI/180.0
+    let sy = std.f32.sin(v[8]*rad)
+    let cy = std.f32.cos(v[8]*rad)
+    let sp = std.f32.sin(v[9]*rad)
+    let cp = std.f32.cos(v[9]*rad)
+    let sr = std.f32.sin(v[10]*rad)
+    let cr = std.f32.cos(v[10]*rad)
+    let u = v3(cy*cr,cy*sr,-sy/lens[0]).mul(v[7])
+    let d = v3(sy*sp*cr-cp*sr,sy*sp*sr+cp*cr,cy*sp/lens[0]).mul(v[7])
+    let t = v3(v[4]-960.0,v[5]-540.0,1.0).mul(v[6])
+    let a = d.cross(t)
+    let b = t.cross(u)
+    let c = u.cross(d)
+    let det = u.dot(a)
+    if !std.f32.is_finite(det) || std.f32.abs(det)<0.0000001 {fail card_bad("singular or non-finite card projection")}
+    let step = 1080.0f32/h/det
+    let dx = v3(a.x,b.x,c.x).mul(step)
+    let dy = v3(a.y,b.y,c.y).mul(step)
+    let corner = v3(a.z,b.z,c.z).mul(1.0/det).add(dx.mul((1.0-w)*0.5)).add(dy.mul((1.0-h)*0.5))
+    CardAxes {dx,dy,corner}
+}
+
+priv fn bloodline_check_cards(sources:[str], p:[f32]) fails {Error} {
+    if p.len==8 {
+        for x in p {if !std.f32.is_finite(x) {fail card_bad("non-finite exposure")}}
+        if sources.len>32 || p[0]<1.0 || p[0]>sources.len.to_f32() || p[0]!=std.f32.floor(p[0]) ||
+            sources[p[0].to_u64()-1].is_empty() {fail card_bad("unbound exposure source")}
+        if p[1]<0.0 || p[1]>999999.0 || p[1]!=std.f32.floor(p[1]) || p[2]<0.0 || p[2]>1.0 ||
+            p[5]<=0.0 || p[5]>1.0 || p[6]<0.0 || p[7]<0.0 || p[7]>1.0 {
+            fail card_bad("invalid frame, opacity or exposure crop")
+        }
+        return
+    }
+    if p.len<4+CARD_STRIDE || p.len>4+CARD_LIMIT*CARD_STRIDE || (p.len-4)%CARD_STRIDE!=0 {
+        fail card_bad("expected a CardLens followed by 1–12 cards")
+    }
+    if sources.len>32 {fail card_bad("at most 32 registered PNG sources")}
+    for x in p {if !std.f32.is_finite(x) {fail card_bad("non-finite lens or transform")}}
+    if p[0]<=0.0 || p[1]<=0.0 || p[2]<0.0 || p[3]<0.0 || p[3]>=1.0 {fail card_bad("invalid focal length, focus, aperture or fringe")}
+    for i in 0..((p.len-4)/CARD_STRIDE) {
+        let o = 4+i*CARD_STRIDE
+        let v = p[o..o+CARD_STRIDE]
+        if v[1]<0.0 || v[1]>999999.0 || v[1]!=std.f32.floor(v[1]) || v[6]<=0.0 || v[7]<=0.0 {
+            fail card_bad("invalid depth, scale or PNG sequence frame at card ${i+1}")
+        }
+        for j in 0..5u64 {
+            let id = if j==0 {v[0]} else {v[19+j]}
+            if id==0.0 && j>0 {continue}
+            if id<1.0 || id>sources.len.to_f32() || id!=std.f32.floor(id) || sources[id.to_u64()-1].is_empty() {
+                fail card_bad("unbound PNG source at card ${i+1}")
+            }
+        }
+        let _ = card_axes(p,v,1920.0,1080.0)?
+    }
+}
+
+@inline priv fn card_rgba(v:V3,a:f32) -> CardInk {CardInk {rgb:v,a}}
+@inline priv fn card_over(bg:CardInk,fg:CardInk) -> CardInk {
+    card_rgba(bg.rgb.mul(1.0-fg.a).add(fg.rgb),bg.a*(1.0-fg.a)+fg.a)
+}
+@inline priv fn card_mix(a:CardInk,b:CardInk,t:f32) -> CardInk {
+    card_rgba(a.rgb.add(b.rgb.sub(a.rgb).mul(t)),a.a+(b.a-a.a)*t)
+}
+@inline priv fn card_edge(x:f32,y:f32,w:f32,h:f32,r:f32) -> f32 {
+    let dx = std.f32.abs(x)-w+r
+    let dy = std.f32.abs(y)-h+r
+    let xp = std.num.max<f32>(0.0,dx)
+    let yp = std.num.max<f32>(0.0,dy)
+    std.f32.sqrt(xp*xp+yp*yp)+std.num.min<f32>(0.0,std.num.max(dx,dy))-r
+}
+@inline priv fn card_light(c:f32, a:f32) -> f32 {
+    0.0046+c*(0.85*(0.052+0.948*a)+2.25*c*c*a*a*a)
+}
+@inline priv fn card_src(img:DecodedImage, lut:[f32], i:u64, overlay:bool) -> CardInk {
+    let k=i*4
+    let a=img.rgba[k+3].to_f32()/255.0
+    let q=if overlay {a} else {1.0f32}
+    let rgb=v3(card_light(lut[img.rgba[k].to_u64()],q),card_light(lut[img.rgba[k+1].to_u64()],q),
+               card_light(lut[img.rgba[k+2].to_u64()],q))
+    card_rgba(rgb,a)
+}
+
+priv fn card_decode(sources:[str], slot:f32, frame:f32) -> DecodedImage needs {Host} fails {Error} {
+    let path=card_filename(sources[slot.to_u64()-1],frame.to_u64())
+    let img=decode_image_rgba(path) catch {Error {detail,..}=>fail err(ErrorKind.Io,"Stage.card · $path · $detail")}
+    let n=img.width.to_u64()*img.height.to_u64()
+    if n==0 || n>CARD_PIXELS_MAX || img.rgba.len()!=n*4 {fail card_bad("PNG exceeds the 8,388,608-pixel limit")}
+    move img
+}
+
+priv fn card_develop(sources:[str], v:[f32], lut:[f32]) -> CardImage needs {Host} fails {Error} {
+    let img=card_decode(sources,v[0],v[1])?
+    let w=img.width.to_u64()
+    let h=img.height.to_u64()
+    let cx=if v[12]<0.0 {w.to_f32()*0.5} else {v[12]}
+    let cy=if v[13]<0.0 {h.to_f32()*0.5} else {v[13]}
+    let ex=v[14]*0.5
+    let ey=v[15]*0.5
+    let ink=Vec.with_capacity<CardInk>(w*h)
+    for i in 0..(w*h) {
+        let base=card_src(img,lut,i,false)
+        let alpha=ui.clamp01(base.a*v[19])
+        let shadow=0.0f32
+        let rgb=base.rgb
+        if ex>0.0 && ey>0.0 {
+            let x=(i%w).to_f32()+0.5-cx
+            let y=(i/w).to_f32()+0.5-cy
+            let sd=card_edge(x,y,ex,ey,v[16])
+            alpha*=ui.clamp01(0.5-sd)
+            if v[17]>0.0 {
+                let key=ui.clamp01(0.5-x/ex*0.21-y/ey*0.32)
+                let rim=std.f32.exp(-std.f32.abs(sd+0.57)*1.192213)*v[17]*(0.15+0.85*key)
+                rgb=rgb.add(v3(0.85-0.05*key,0.83+0.17*key,1.0-0.04*key).mul(rim))
+            }
+            if v[18]>0.0 {
+                let dist=std.num.max<f32>(0.0,card_edge(x-1.0,y-27.0,ex,ey,v[16]))
+                shadow=ui.clamp01(v[18]*std.f32.exp(-dist*(0.018+0.000094*dist)))
+            }
+        }
+        ink.push(card_rgba(rgb.mul(alpha),alpha+shadow*(1.0-alpha)))
+    }
+    let passes:Vec<DecodedImage>=[]
+    let levels:Vec<f32>=[]
+    for j in 0..4u64 {
+        if v[20+j]==0.0 {continue}
+        let layer=card_decode(sources,v[20+j],v[1])?
+        if layer.width!=img.width || layer.height!=img.height {fail card_bad("alpha passes must match the source dimensions")}
+        passes.push(move layer)
+        levels.push(v[24+j])
+    }
+    if !passes.is_empty() {
+        for i in 0..(w*h) {
+            let developed=ink[i]
+            for j in 0..passes.len() {
+                if levels[j]<=0.0 {continue}
+                let fg=card_src(passes[j],lut,i,true)
+                developed=card_over(developed,card_rgba(fg.rgb.mul(fg.a*levels[j]),fg.a))
+            }
+            if v[28]>0.0 {
+                let x=(i%w).to_f32()+0.5
+                let y=(i/w).to_f32()+0.5
+                let edge=std.num.min(std.num.min(x,w.to_f32()-x),std.num.min(y,h.to_f32()-y))
+                let t=ui.clamp01(edge/v[28])
+                developed=card_mix(ink[i],developed,t*t*(3.0-2.0*t))
+            }
+            ink[i]=developed
+        }
+    }
+    CardImage {w,h,x:cx,y:cy,ink:move ink}
+}
+
+@inline priv fn card_at(s:CardImage,x:i64,y:i64) -> CardInk {
+    if x<0 || y<0 || x.to_u64()>=s.w || y.to_u64()>=s.h {return CardInk {}}
+    s.ink[y.to_u64()*s.w+x.to_u64()]
+}
+
+@inline priv fn card_sample(s:CardImage,x:f32,y:f32) -> CardInk {
+    if !(x > -1.0 && y > -1.0 && x<s.w.to_f32() && y<s.h.to_f32()) {return CardInk {}}
+    let x0=std.f32.floor(x)
+    let y0=std.f32.floor(y)
+    let ix=x0.to_i64()
+    let iy=y0.to_i64()
+    let top=card_mix(card_at(s,ix,iy),card_at(s,ix+1,iy),x-x0)
+    let low=card_mix(card_at(s,ix,iy+1),card_at(s,ix+1,iy+1),x-x0)
+    card_mix(top,low,y-y0)
+}
+
+// Nine taps approximate a circular aperture. Two rings retain the edges of
+// defocused points. Vary radial weights per channel for axial colour.
+priv fn card_pupil(s:CardImage,x:f32,y:f32,r:f32,fringe:f32) -> CardInk {
+    let center=card_sample(s,x,y)
+    if r<=0.5 {return center}
+    let close=0.48f32*r
+    let far=0.63f32*r
+    let near_ring=card_mix(
+        card_mix(card_sample(s,x+close,y),card_sample(s,x-close,y),0.5),
+        card_mix(card_sample(s,x,y+close),card_sample(s,x,y-close),0.5),0.5)
+    let far_ring=card_mix(
+        card_mix(card_sample(s,x+far,y+far),card_sample(s,x-far,y+far),0.5),
+        card_mix(card_sample(s,x+far,y-far),card_sample(s,x-far,y-far),0.5),0.5)
+    let rings=card_mix(near_ring,far_ring,0.5)
+    let delta=far_ring.rgb.sub(near_ring.rgb)
+    let pupil=card_rgba(v3(rings.rgb.x+0.5*fringe*delta.x,rings.rgb.y,rings.rgb.z-0.5*fringe*delta.z),rings.a)
+    card_mix(center,pupil,0.8888889*ui.clamp01((r-0.5)/2.5))
+}
+
+priv fn card_project(mut pixels:Vec<CardInk>,w:u64,h:u64,p:[f32],v:[f32],img:CardImage) fails {Error} {
+    let axes=card_axes(p,v,w.to_f32(),h.to_f32())?
+    let tilt=ui.clamp01(v[11])
+    let iris=p[2]*h.to_f32()/1080.0
+    let alpha=ui.clamp01(v[2])
+    let energy=alpha*v[3]
+    for y in 0..h {
+        let row=axes.corner.add(axes.dy.mul(y.to_f32()))
+        for x in 0..w {
+            let pos=row.add(axes.dx.mul(x.to_f32()))
+            if !(pos.z>0.0) {continue}
+            let z=1.0f32/pos.z
+            let u=pos.x*z
+            let t=pos.y*z
+            let px=u+img.x-0.5
+            let py=t+img.y-0.5
+            if px < -130.0 || py < -130.0 || px>img.w.to_f32()+130.0 || py>img.h.to_f32()+130.0 {continue}
+            let du=(axes.dx.x-u*axes.dx.z)*(axes.dy.y-t*axes.dy.z)
+            let dv=(axes.dy.x-u*axes.dy.z)*(axes.dx.y-t*axes.dx.z)
+            let pixel=z*std.f32.sqrt(std.f32.abs(du-dv))
+            let coc=iris*std.f32.abs(pos.z*(1.0-tilt)+tilt/v[6]-1.0/p[1])
+            let r=std.num.min<f32>(128.0,std.num.max<f32>(coc*pixel,(pixel-1.0)*0.5))
+            let light=card_pupil(img,px,py,r,p[3])
+            if light.a<=0.0 {continue}
+            let i=y*w+x
+            pixels[i]=card_over(pixels[i],card_rgba(light.rgb.mul(energy),light.a*alpha))
+        }
+    }
+}
+
+// Flat exposures use the source colors directly, without projected card
+// lighting. Filter premultiplied linear samples in two Lanczos-3 passes.
+// Precompute one sparse kernel per destination column and row.
+priv struct CutTap {offset:u64, weight:f32}
+priv struct CutAxis {ends:Vec<u64>=[0u64], taps:Vec<CutTap>=[]}
+
+priv fn cut_sinc(x:f32) -> f32 {
+    let a=x*std.f32.PI
+    if std.f32.abs(a)<0.0001 {1.0} else {std.f32.sin(a)/a}
+}
+
+priv fn cut_axis(origin:f32,scale:f32,n:u64,extent:u64,matte:bool) -> CutAxis {
+    let result=CutAxis {}
+    for i in 0..n {
+        let center=origin+(i.to_f32()+0.5)*scale-0.5
+        let start=result.taps.len()
+        let total=0.0f32
+        let j=std.f32.ceil(center-3.0*scale).to_i64()
+        let last=std.f32.floor(center+3.0*scale).to_i64()
+        while j<=last {
+            let d=(j.to_f32()-center)/scale
+            let weight=cut_sinc(d)*cut_sinc(d/3.0)
+            total+=weight
+            if !matte || (j>=0 && j<extent.to_i64()) {
+                let offset=std.num.clamp(j,0i64,extent.to_i64()-1).to_u64()
+                result.taps.push(CutTap {offset,weight})
+            }
+            j+=1
+        }
+        for k in start..result.taps.len() {result.taps[k].weight/=total}
+        result.ends.push(result.taps.len())
+    }
+    move result
+}
+
+@inline priv fn cut_texel(src:DecodedImage,lut:[f32],index:u64) -> CardInk {
+    let at=index*4
+    let a=src.rgba[at+3].to_f32()/255.0
+    card_rgba(v3(lut[src.rgba[at].to_u64()],lut[src.rgba[at+1].to_u64()],lut[src.rgba[at+2].to_u64()]).mul(a),a)
+}
+
+@inline priv fn cut_display(sample:CardInk,opacity:f32,matte:f32) -> CardInk {
+    let bg=matte*(1.0-sample.a*opacity)
+    card_rgba(sample.rgb.mul(opacity).add(v3(bg,bg,bg)),1.0)
+}
+
+priv fn card_flat(mut pixels:Vec<CardInk>,w:u64,h:u64,src:DecodedImage,lut:[f32],p:[f32]) fails {Error} {
+    let sw=src.width.to_u64()
+    let sh=src.height.to_u64()
+    let inset=p[6]>0.0
+    let scale=if inset {sw.to_f32()/(p[6]*h.to_f32())} else {p[5]*sw.to_f32()/w.to_f32()}
+    if !(scale>=1.0 && scale<=16.0) {fail card_bad("exposure cannot upscale or reduce beyond 16:1")}
+    let ox=p[3]*sw.to_f32()-0.5*w.to_f32()*scale
+    let oy=p[4]*sh.to_f32()-0.5*h.to_f32()*scale
+    if !std.f32.is_finite(ox) || !std.f32.is_finite(oy) ||
+        (inset && (p[3]!=0.5 || p[4]!=0.5)) ||
+        (!inset && (ox< -0.001 || oy< -0.001 || ox+w.to_f32()*scale>sw.to_f32()+0.001 ||
+        oy+h.to_f32()*scale>sh.to_f32()+0.001)) {fail card_bad("exposure crop exceeds the source")}
+    if !inset && scale==1.0 && ox==std.f32.floor(ox) && oy==std.f32.floor(oy) {
+        for y in 0..h {
+            for x in 0..w {
+                let pixel=cut_texel(src,lut,(y+oy.to_u64())*sw+x+ox.to_u64())
+                pixels[y*w+x]=cut_display(pixel,p[2],0.0)
+            }
+        }
+        return
+    }
+    let grey=if !inset {0.0f32} else if p[7]<=0.04045 {p[7]/12.92} else {std.f32.pow((p[7]+0.055)/1.055,2.4)}
+    let cols=cut_axis(ox,scale,w,sw,inset)
+    let rows=cut_axis(oy,scale,h,sh,inset)
+    // Process 64 columns at once to bound intermediate storage for tall sources.
+    let stripe=std.num.min(64u64,w)
+    if stripe*sh>CARD_PIXELS_MAX {fail card_bad("exposure scratch limit exceeded")}
+    let tmp=Vec.filled<CardInk>(stripe*sh,CardInk {})
+    let left=0u64
+    while left<w {
+        let right=std.num.min(w,left+stripe)
+        for y in 0..sh {
+            for x in left..right {
+                let a=CardInk {}
+                for k in cols.ends[x]..cols.ends[x+1] {
+                    let t=cols.taps[k]
+                    let c=cut_texel(src,lut,y*sw+t.offset)
+                    a.rgb=a.rgb.add(c.rgb.mul(t.weight))
+                    a.a+=c.a*t.weight
+                }
+                tmp[y*stripe+(x-left)]=a
+            }
+        }
+        for y in 0..h {
+            for x in left..right {
+                let a=CardInk {}
+                for k in rows.ends[y]..rows.ends[y+1] {
+                    let t=rows.taps[k]
+                    let c=tmp[t.offset*stripe+(x-left)]
+                    a.rgb=a.rgb.add(c.rgb.mul(t.weight))
+                    a.a+=c.a*t.weight
+                }
+                pixels[y*w+x]=cut_display(a,p[2],grey)
+            }
+        }
+        left=right
+    }
+}
+
+priv fn bloodline_card_stack<Rig:Painter>(scene:Scene<Rig>,p:[f32],spec:CanvasSpec,mut sh:CaptureShell)
+    needs {Host,ui.WindowHost} fails {Error} {
+    let sources=scene.card_sources.view_of()
+    bloodline_check_cards(sources,p)?
+    let w=spec.width_px.to_u64()
+    let h=spec.height_px.to_u64()
+    if w==0 || h==0 || w*h>CARD_PIXELS_MAX || w>4096 || h>4096 {fail card_bad("card canvas exceeds the Windows shutter limit")}
+    let slot=256u32
+    for image in scene.images {
+        if image.slot==slot {fail card_bad("image slot 256 is reserved while projecting PNG cards")}
+    }
+    let lut:Vec<f32>=[]
+    for n in 0..256u64 {lut.push(ui.srgb_u8_to_linear(n.to_u8()))}
+    let pixels=Vec.filled<CardInk>(w*h,CardInk {})
+    if p.len==8 {
+        let src=card_decode(sources,p[0],p[1])?
+        card_flat(mut pixels,w,h,src,lut.view_of(),p)?
+    }
+    for i in 0..((p.len-4)/CARD_STRIDE) {
+        let start=4+i*CARD_STRIDE
+        let card=p[start..start+CARD_STRIDE]
+        let img=card_develop(sources,card,lut.view_of())?
+        card_project(mut pixels,w,h,p,card,img)?
+    }
+    let rgba=Vec.filled<u8>(w*h*4,0u8)
+    for i in 0..pixels.len() {
+        let a=pixels[i].a
+        if !(a>0.0) {continue}
+        let color=pixels[i].rgb.mul(1.0/a)
+        rgba[i*4]=ui.linear_to_srgb_u8(ui.clamp01(color.x))
+        rgba[i*4+1]=ui.linear_to_srgb_u8(ui.clamp01(color.y))
+        rgba[i*4+2]=ui.linear_to_srgb_u8(ui.clamp01(color.z))
+        rgba[i*4+3]=(ui.clamp01(a)*255.0+0.5).to_u8()
+    }
+    let id=ui.ImageId {raw:slot}
+    let uploaded=if sh.target_4x!=0 {
+        Host.canvas_4x_image(sh.target_4x,slot,rgba.view_of(),w.to_u32(),h.to_u32())!=0
+    } else {!sh.window.replace_image(id,rgba.view_of(),w,h).is_none()}
+    if !uploaded {fail err(ErrorKind.Host,"Stage.card PNG stack upload failed")}
+    let area=ui.Rect.new(0.0,0.0,spec.logical_w(),spec.logical_h())
+    let first=ui.engine.image_inst(area,ui.Rect.zero(),id,0u32,1.0)
+    sh.window.core.fb.images.insert(0,first) catch {std.NotFound {..}=>fail card_bad("could not place the PNG stack")}
+}
+
+test "Bloodline card optical center, pin, perspective and roll" {
+    let c=LensCards {}
+    c.begin(CardLens {})
+    c.pack(LensCard {source:1u32,x:960.0,y:540.0,z:2.0,scale:2.0})
+    let p=c.params.view_of()
+    let axes=card_axes(p,p[4..p.len],1920.0,1080.0)?
+    let hit=axes.corner.add(axes.dx.mul(959.5)).add(axes.dy.mul(539.5))
+    assert std.f32.abs(hit.z-0.5)<0.00001 && std.f32.abs(hit.x)+std.f32.abs(hit.y)<0.001
+    let shifted=hit.add(axes.dx.mul(32.0))
+    assert std.f32.abs(shifted.x/shifted.z-32.0)<0.001
+    let tilted=LensCards {}
+    tilted.begin(CardLens {})
+    tilted.pack(LensCard {source:1u32,yaw:27.0,roll:90.0})
+    let t=tilted.params.view_of()
+    let rolled=card_axes(t,t[4..t.len],1920.0,1080.0)?
+    assert std.f32.abs(rolled.dx.x)<0.00001 && std.f32.abs(rolled.dy.z)>0.00001
+}
+
+test "Bloodline card bindings distinguish projected cards and flat exposure packets" {
+    let c=LensCards {}
+    c.begin(CardLens {})
+    c.pack(LensCard {source:1u32,over:[0u32,2u32,0u32,0u32]})
+    bloodline_check_cards(["texture.png","sequence"],c.params.view_of())?
+    assert (try bloodline_check_cards(["one.png"],c.params.view_of())).is_err()
+    c.params[4+6]=0.0
+    assert (try bloodline_check_cards(["one.png","two.png"],c.params.view_of())).is_err()
+    c.begin(CardLens {})
+    c.pack(LensCard {source:1u32,yaw:90.0})
+    assert (try bloodline_check_cards(["one.png"],c.params.view_of())).is_err()
+    c.expose(Exposure {source:1u32,frame:0u32})
+    bloodline_check_cards(["one.png"],c.params.view_of())?
+    c.params[2]=1.1
+    assert (try bloodline_check_cards(["one.png"],c.params.view_of())).is_err()
+    assert card_filename("still.PNG",12)=="still.PNG"
+    assert card_filename("frames",16).ends_with("000016.png")
+}
+
+test "Bloodline card projection preserves alpha and puts the registered source pin at the requested location" {
+    let c=LensCards {}
+    c.begin(CardLens {aperture:0.0})
+    c.pack(LensCard {source:1u32,x:960.0,y:540.0,scale:360.0,alpha:0.5})
+    let img=CardImage {w:1,h:1,x:0.5,y:0.5,ink:[card_rgba(v3(1.0,0.0,0.0),1.0)]}
+    let px=Vec.filled<CardInk>(9,card_rgba(v3(0.0,0.0,1.0),1.0))
+    let p=c.params.view_of()
+    card_project(mut px,3,3,p,p[4..p.len],img)?
+    assert px[4].a==1.0 && px[4].rgb.x==0.5 && px[4].rgb.z==0.5
+    assert px[0].rgb.z==1.0 && px[8].rgb.z==1.0
+}

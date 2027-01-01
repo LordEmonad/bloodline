@@ -62,7 +62,7 @@ priv fn inspect(mut r:Inventory,root:str,name:str) needs {std.sys.Fs} fails {std
         } else if name=="docs/build-windows.svg" {
             require(digest_file(path,65536)?=="7bcd944b2d1de78adf0b54c046b9bdb634afcd31cce2981428f441f1e0ad4393","Unexpected source distribution file $name")?
         } else if name==".github/workflows/windows.yml" {
-            require(digest_file(path,65536)?=="c7f27e483d0fb551ce5f0de89b45ee8f49837b4ef7b943af6fadc03243ecac4a","Unexpected source distribution file $name")?
+            require(digest_file(path,65536)?=="9e7be7eeb42fba83e7bba1abda6381b5429903b6bc373fff7e9f11044721ec0e","Unexpected source distribution file $name")?
         } else if name.ends_with(".blood") {source_file(mut r,name,read(path,16777216)?)}
         else {source_file(mut r,name,"")}
     } else {r.findings.push("link or special file · $name")}

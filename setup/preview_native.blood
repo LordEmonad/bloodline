@@ -1,7 +1,7 @@
 namespace setup
 
 // Use only the pinned native sources and the single reviewed film. The
-// Studio renderer is a different Bloodshot revision and stays untouched.
+// exported workspace keeps the adapter out of both pinned source trees.
 priv fn native_preview_build(slug:str,source:str)
     needs {std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Stdio} fails {Problem,std.sys.IoError} {
     require(native_source(slug)?==source,"Review the current source before building.")?
@@ -12,6 +12,7 @@ priv fn native_preview_build(slug:str,source:str)
     defer std.r#test.TempDir.close_quiet(move tmp)
     let stage=tmp.path()
     preview_native_tree(stage)?
+    stage_native_cards(stage)?
     stage_native_source(stage,source)?
     let binary="$stage/$FILM_FILE"
     compile(stage,["build","bloodshot.custom_film.main","-o",binary.clone()],true)?
@@ -33,14 +34,20 @@ priv fn preview_native_tree(stage:str)
     package_tree(stage,["abi","ui","audio","color","timeline","noise","math","materials","motion"],true)?
 }
 
-priv fn preview_review_tools()
+// The Media revision lacks Windows Scene3D support. Compile the shared
+// film on the pinned Native host, leaving the Mac renderer and Media alone.
+priv fn preview_studio_tools()
     needs {std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Stdio} fails {Problem,std.sys.IoError} {
     pin(".native-engine",NATIVE_LIBRARY)?
     dir(".native-engine/target")?
-    let tmp=std.r#test.TempDir.new_in(local_build()?,"native-review")?
+    let tmp=std.r#test.TempDir.new_in(local_build()?,"studio-tools")?
     defer std.r#test.TempDir.close_quiet(move tmp)
     let stage=tmp.path()
     preview_native_tree(stage)?
+    place("film/bloodline.blood","$stage/src/examples/flagship/bloodline.blood")?
+    let film="$stage/bloodline.exe"
+    compile(stage,["build","bloodshot.bloodline.main","-o",film.clone()],true)?
+    publish(film,".engine/target/bloodline.exe")?
     for name in ["sheet","qa"] {
         let binary="$stage/$name.exe"
         compile(stage,["build","bloodshot.${name}_cli.main","-o",binary.clone()],true)?

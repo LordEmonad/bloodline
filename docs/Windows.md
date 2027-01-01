@@ -2,7 +2,7 @@
 
 ## Preview scope
 
-Build Studio, Library, the local worker, Media and Native Film from the same Blood sources as the Mac alpha. The Windows preview uses the pinned stock Bloodshot hosts and FFmpeg. Work on **copies** of your projects and media. Keep the Mac export workflow for production delivery.
+Build Studio, Library, the local worker, Media and Native Film from the same Blood sources as the Mac alpha. Windows uses the pinned Native Film host for Studio’s 3D renderer and the project host for Media. FFmpeg encodes Windows movies. Work on **copies** of your projects and media. Keep the Mac export workflow for production delivery.
 
 ## Build from a fresh checkout
 
@@ -39,6 +39,8 @@ The fetch step uses pinned Blood, two Bloodshot revisions, the upstream Windows 
 - **Studio** — Open a shipped example, seek, play and export a short MP4.
 - **Media** — Drop a local MP4 into the editor. Trim it, save the cut, undo, reopen and export. Keep the referenced files available. Moving a cut between computers may require relinking its original media.
 - **Native Film** — Start Studio from the x64 build shell. Inspect the FirstLight Blood source before choosing Build. Native films are unsandboxed programs. Only build and run code you trust. Verify the current settings before exporting. The preview supports CPU renders, PNG stills, EXR plates, MP4 and four-frame reviews with motion checks for consecutive frames. A 1080p60 range export is silent.
+
+The Windows Native Film builder stages a Blood adapter for lens cards in a temporary copy of the pinned host. ExposureStudy uses the SDR software path. Its filtering and highlights can differ from the Mac Metal renderer.
 
 The public Windows build omits private trace patches, the Mac sampler adapter, MetalRT pixel inspection, connected providers and cross-machine dispatch. Director helpers are included. The source preview requires a local toolchain and has no standalone installer.
 
