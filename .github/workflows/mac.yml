@@ -1,5 +1,9 @@
 name: Mac source alpha
 on: [push, pull_request, workflow_dispatch]
+# A push to an open PR and its pull_request event test the same branch.
+concurrency:
+  group: mac-source-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -43,6 +47,25 @@ jobs:
           }
           ./mac/manage-tools build
           ./mac/manage-tools check
+      - name: Diagnose the Mac editor independently if the renderer was rejected
+        if: failure()
+        working-directory: ci.noindex/Bloodline
+        run: |
+          set -eu
+          # Never install or invoke a rejected renderer. Only use the pinned
+          # compiler and source packages already staged by prepare. The failed
+          # release step above remains a required failure for this job.
+          test -f .engine/target/bloodline.next/bloodline || exit 0
+          test -f studio/pkg/ui/package.blood
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          export SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
+          if [ ! -d "$SDKROOT" ]; then
+            export SDKROOT=/Applications/Xcode_26.5.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk
+          fi
+          export BLOOD_BIN="$PWD/.tools/blood/bin/blood"
+          export BLOOD_STD_STORE="$PWD/.tools/blood/bin/std-store"
+          ./mac/manage-tools deps
+          (cd studio && "$BLOOD_BIN" build studio.main --release -o "$RUNNER_TEMP/Bloodline" && "$BLOOD_BIN" test --release --engine native -k 'studio.')
       - name: Audit tracked source and verify generated files are ignored
         working-directory: ci.noindex/Bloodline
         run: |
