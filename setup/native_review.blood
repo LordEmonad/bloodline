@@ -101,7 +101,7 @@ priv fn review_take(target: ReviewTarget, copy: str, selected: Selection) -> str
     expect(selected.review.len() == 4 && selected.review[3] < count, "Choose four frames inside this $count-frame film.")?
     let temp = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".runtime")?,"review-$id")?
     defer std.r#test.TempDir.close_quiet(move temp)
-    let root = std.path.relative(std.sys.Fs.resolve(".")?,temp.path())
+    let root = std.path.relative_in(std.path.host_flavor(),std.sys.Fs.resolve(".")?,temp.path()).replace("\\","/")
     expect(root.starts_with(".runtime/") && folder(root), "Unexpected review staging directory.")?
     let stage = "$root/stills"
     std.sys.Fs.create_dir(stage)?
@@ -124,8 +124,9 @@ priv fn review_take(target: ReviewTarget, copy: str, selected: Selection) -> str
     check_build(slug,copy)?
     expect(binary == stamp(slug)? && folder("exports") && unused(dest),
         "The build or destination changed during review.")?
-    // Reserve exclusively, then rename over our own empty folder.
-    std.sys.Fs.create_dir(dest)?
+    // Windows refuses to replace an existing directory. On macOS reserve
+    // the name first so rename can only replace our own empty folder.
+    if !(std.os.target() is .Windows) {std.sys.Fs.create_dir(dest)?}
     std.sys.Fs.rename(stage,dest)?
     let note = if motion is .Some(report) {" · ${report.summary}"} else {""}
     "CLEAN · $count frames · ${fmt.width}x${fmt.height} at ${fmt.fps} fps$note · $dest"

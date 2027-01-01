@@ -25,6 +25,7 @@ priv fn usage() needs { std.sys.Stdio } {
     log("  smoke    Verify a real shot, repeated stills and decoded output")
     log("  integration   Run the additional native engine tests after tools")
     log("  doctor   Verify local toolchain revisions and runtime files")
+    log("  preview-zip  Test and package the Windows editor and Media for private use")
     log("  portable   Package and test a private copy under dist/Bloodline")
 }
 
@@ -140,6 +141,7 @@ priv fn dispatch(command: str, slug: str)
         }
         "test" => run_tests()?
         "smoke" => smoke(".")?
+        "preview-zip" => preview_zip()?
         "portable" => portable()?
         "integration" => compile("tests/engine", ["test", "--engine", "native", "--show-output"], false)?
         "doctor" => doctor()?

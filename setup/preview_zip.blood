@@ -1,0 +1,98 @@
+namespace setup
+
+// A private, compiler-free editor. Never walk the working checkout, render
+// queue, Library index, native film folders or user projects to create it.
+priv fn preview_binaries() -> Vec<str> {
+    [
+        "Bloodline.exe","dist/worker.exe","dist/library.exe","dist/mediakit.exe",
+        ".engine/target/bloodline.exe",".engine/target/project.exe",
+        ".engine/target/project_render.exe",".engine/target/project_varispeed.exe",
+        "$HOST/bin/wgpu_native.dll","$HOST/bin/ffmpeg.exe","$HOST/bin/ffprobe.exe",
+        "$HOST/bin/avcodec-62.dll","$HOST/bin/avdevice-62.dll","$HOST/bin/avfilter-11.dll",
+        "$HOST/bin/avformat-62.dll","$HOST/bin/swscale-9.dll","$HOST/bin/avutil-60.dll",
+        "$HOST/bin/swresample-6.dll"
+    ]
+}
+
+test "preview payload includes the Media renderer and excludes builds and personal state" {
+    let paths=preview_binaries()
+    assert paths.contains(".engine/target/project_render.exe") && paths.contains("$HOST/bin/ffprobe.exe")
+    for path in paths {
+        assert path=="Bloodline.exe" || path.starts_with("dist/") || path.starts_with(".engine/target/")
+        assert !path.contains("..") && !path.contains("\\") && !path.contains(":")
+        assert path.ends_with(".exe") || path.ends_with(".dll")
+        assert !path.ends_with("blood.exe") && !path.ends_with("native.exe") && !path.ends_with("agent.exe")
+    }
+}
+
+// Source the catalog and its read-only references from pinned Git objects.
+// Rebuild the index inside the bundle, without any private instrument banks.
+priv fn preview_library(dest:str,scratch:str)
+    needs {std.sys.Fs,std.sys.Process,std.sys.Stdio} fails {Problem,std.sys.IoError} {
+    let native="$dest/.native-engine"
+    export_tree(".native-engine",native,[NATIVE_LIBRARY,"--","src","docs","skills/bloodshot",
+        "scripts/bloodshot","scripts/performance/README.md","scripts/farm/README.md",
+        "ARCHITECTURE.md","LICENSE","THIRD-PARTY-NOTICES.md"])?
+    export_tree(".tools/src",scratch,[BLOOD,"--","pkg/audio","pkg/materials","pkg/motion","pkg/timeline"])?
+    for name in ["audio","materials","motion","timeline"] {stage_tree(name,"$native/pkg",true,scratch)?}
+    let index=std.sys.Fs.resolve("$dest/dist/library.exe")?
+    log(in_folder(dest,index,["--index"])?)
+    log(in_folder(dest,index,["--check"])?)
+}
+
+priv fn preview_notices(dest:str)
+    needs {std.sys.Fs,std.sys.Process} fails {Problem,std.sys.IoError} {
+    export_tree(".engine","$dest/.engine",[SHOT,"--","LICENSE","THIRD-PARTY-NOTICES.md"])?
+    for name in ["LICENSE","THIRD-PARTY-NOTICES.md","UNICODE-LICENSE.txt"] {
+        place(".tools/blood/$name","$dest/notices/Blood/$name")?
+    }
+    place("$DEPS/zlib-1.4/LICENSE","$dest/notices/zlib.txt")?
+    place("$DEPS/$FFMPEG/LICENSE.txt","$dest/notices/FFmpeg.txt")?
+    std.sys.write_text("$dest/START.md",std.text.join([
+        "# Bloodline for Windows x64"
+        ""
+        "Extract the complete folder to a new writable local directory. Open Bloodline.exe."
+        "Keep all files together. Back up projects, media and exports before switching builds."
+        "Try Studio, the Library and Media with copies of your files. Use the source checkout for Native Film."
+        "This private preview excludes the compiler, remote services and pairing. Keep it private."
+        ""
+        "See LICENSE, NOTICE.md, notices/, .engine/ and .native-engine/ for credits."
+        "Blood 0.0.23, Bloodshot $SHOT and $NATIVE_LIBRARY, zlib 1.4, wgpu-native v29.0.1.1 and $FFMPEG."
+        "https://github.com/gfx-rs/wgpu-native/tree/v29.0.1.1"
+        ""
+    ],"\n"))?
+}
+
+priv fn preview_zip()
+    needs {std.sys.Fs,std.sys.Process,std.sys.Stdio} fails {Problem,std.sys.IoError} {
+    let output="dist/Bloodline-Windows-x64-preview.zip"
+    require(!std.sys.Fs.exists(output)?,"Move the previous $output before packaging again.")?
+    pin(".tools/src",BLOOD)?
+    pin(".engine",SHOT)?
+    pin(".native-engine",NATIVE_LIBRARY)?
+    let tmp=std.r#test.TempDir.new_in(std.sys.Fs.resolve("dist")?,"bundle")?
+    defer std.r#test.TempDir.close_quiet(move tmp)
+    let stage=tmp.path()
+    let dest="$stage/Bloodline"
+    export_tree(".",dest,["HEAD","--","LICENSE","NOTICE.md","assets","library","docs/mac-tools.md",
+        "examples/Into the Quiet/project.blood"])?
+    for path in preview_binaries() {
+        require(std.sys.Fs.lstat(path)?.kind==.File,"Expected regular file $path")?
+        place(path,"$dest/$path")?
+    }
+    place("$dest/examples/Into the Quiet/project.blood","$dest/projects/Into the Quiet/project.blood")?
+    for name in ["exports",".runtime"] {dir("$dest/$name")?}
+    preview_notices(dest)?
+    preview_library(dest,"$stage/packages")?
+    let screenshot="$stage/editor.png"
+    let app=std.sys.Fs.resolve("$dest/Bloodline.exe")?
+    let _=in_folder(stage,app,["--screenshot","empty",screenshot.clone()])?
+    require(std.sys.Fs.stat(screenshot)?.len>128,"Preview launch check failed")?
+    let archive="$stage/preview.zip"
+    let _=in_folder(stage,"tar.exe",["-a","-cf",archive.clone(),"Bloodline"])?
+    let digest=checksum(archive)?
+    require(!std.sys.Fs.exists(output)?,"Destination changed during packaging")?
+    std.sys.Fs.rename(archive,output)?
+    log("Private preview $output")
+    log("SHA-256 $digest")
+}

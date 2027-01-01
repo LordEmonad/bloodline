@@ -304,6 +304,22 @@ priv fn regression_movie(mut s:studio.Studio,mut sh:ui.Window,input:str)
     require(s.media.frames==60,"Undo did not recover the source duration")?
     step(mut s,mut sh,"media-open",0,edit)?
     require(s.media.frames==24,"Reopening lost the trim")?
+    // A copy in another folder must work without the original absolute path.
+    let flavor=std.path.host_flavor()
+    if (std.path.parent_in(flavor,input) ?? "")==(std.path.parent_in(flavor,edit) ?? "") {
+        let leaf=std.path.file_name_in(flavor,input) ?? ""
+        let doc=std.sys.Fs.read_text(edit) ?? ""
+        require(leaf!="" && doc.contains(std.json.encode(leaf)),"The saved media link was not relative")?
+        let moved=std.r#test.TempDir.new_in(std.sys.Fs.resolve("evidence")?,"Moved Cut")?
+        defer std.r#test.TempDir.close_quiet(move moved)
+        let copy=moved.join("moved.json")?
+        std.sys.Fs.write_atomic(moved.join(leaf)?,std.sys.Fs.read(input)?)?
+        std.sys.write_text(copy,doc)?
+        step(mut s,mut sh,"media-open",0,copy)?
+        require(s.media.frames==24,"Moving the project lost the trim")?
+        std.sys.Stdio.eprintln("PASS relocated cut and sibling media")
+        step(mut s,mut sh,"media-open",0,edit)?
+    }
     step(mut s,mut sh,"media-scrub",23)?
     let movie=save(mut s,mut sh,"media-export",".mp4")?
     let last=decoded_frame(movie,23)?

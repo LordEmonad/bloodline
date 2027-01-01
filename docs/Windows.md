@@ -38,10 +38,16 @@ The fetch step uses pinned Blood, two Bloodshot revisions, the upstream Windows 
 
 - **Studio** — Open a shipped example, seek, play and export a short MP4.
 - **Media** — Drop a local MP4 into the editor. Trim it, save the cut, undo, reopen and export. Keep the referenced files available. Moving a cut between computers may require relinking its original media.
-- **Native Film** — Start Studio from the x64 build shell. Inspect the FirstLight Blood source before choosing Build. Native films are unsandboxed programs. Only build and run code you trust. Verify the current settings before exporting. The preview supports CPU renders, PNG stills, EXR plates and MP4. A 1080p60 range export is silent.
+- **Native Film** — Start Studio from the x64 build shell. Inspect the FirstLight Blood source before choosing Build. Native films are unsandboxed programs. Only build and run code you trust. Verify the current settings before exporting. The preview supports CPU renders, PNG stills, EXR plates, MP4 and four-frame reviews with motion checks for consecutive frames. A 1080p60 range export is silent.
 
 The public Windows build omits private trace patches, the Mac sampler adapter, MetalRT pixel inspection, connected providers and cross-machine dispatch. Director helpers are included. The source preview requires a local toolchain and has no standalone installer.
 
+## Make a private ZIP
+
+In a clean checkout after the preview build, run `.\.tools\setup.exe preview-zip` from the repository root. The command stages the committed artwork, credits, sample project and pinned Library references, rebuilds and verifies the catalog, and checks that the staged application launches. It refuses to overwrite an existing ZIP.
+
+Extract `dist/Bloodline-Windows-x64-preview.zip` into a new writable folder and open `Bloodline/Bloodline.exe`. Keep the entire folder together. This copy includes Studio, the Library and Media. Return to the source build for Native Film. The ZIP contains separately licensed runtime dependencies and is for private testing. Keep it out of Git and public releases.
+
 ## Check the same revision on Mac and Windows
 
-Push focused changes to a branch and compare `git rev-parse HEAD` on both machines. If a checkout contains edits, leave it alone and use a separate clean checkout. Run the [Mac source checks](../README.md#build-from-a-fresh-checkout) and [Windows checks](../.github/workflows/windows.yml) on that commit. The Windows job captures an editor image, asks Bloodshot for an independent still, decodes a short FirstLight range and runs the five native package suites. A real-device pass still needs file drops, audio seek, display scaling, project recovery and a complete export.
+Push focused changes to a branch and compare `git rev-parse HEAD` on both machines. If a checkout contains edits, leave it alone and use a separate clean checkout. Run the [Mac source checks](../README.md#build-from-a-fresh-checkout) and [Windows checks](../.github/workflows/windows.yml) on that commit. The Windows job captures an editor image, asks Bloodshot for an independent still, decodes a short FirstLight range, checks a four-frame review, packages the private preview and runs the five native package suites. A real-device pass still needs file drops, audio seek, display scaling, project recovery and a complete export.

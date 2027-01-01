@@ -42,6 +42,11 @@ jobs:
             if [ -f "$host" ]; then
               shasum -a 256 "$host"
               xcrun vtool -show-build "$host"
+              stat -f '%z bytes' "$host"
+              xcrun dwarfdump --uuid "$host"
+              xcodebuild -version
+              xcrun --sdk macosx --show-sdk-path
+              "$BLOOD_BIN" --version
             fi
             exit 1
           }
@@ -65,8 +70,12 @@ jobs:
           export BLOOD_BIN="$PWD/.tools/blood/bin/blood"
           export BLOOD_STD_STORE="$PWD/.tools/blood/bin/std-store"
           ./mac/manage-tools deps
-          (cd studio && "$BLOOD_BIN" build studio.main --release -o "$RUNNER_TEMP/Bloodline" && "$BLOOD_BIN" test --release --engine native -k 'studio.')
+          (cd studio && "$BLOOD_BIN" build studio.main --release -o "$RUNNER_TEMP/Bloodline")
+          for package in studio setup mediakit worker library; do
+            (cd "$package" && "$BLOOD_BIN" test --release --engine native -k "$package.")
+          done
       - name: Audit tracked source and verify generated files are ignored
+        if: ${{ !cancelled() }}
         working-directory: ci.noindex/Bloodline
         run: |
           mkdir "$RUNNER_TEMP/source"
