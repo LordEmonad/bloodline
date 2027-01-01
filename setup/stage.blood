@@ -75,6 +75,7 @@ priv fn stage_studio()
     needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Problem, std.sys.IoError } {
     pin(".tools/src", BLOOD)?
     package_tree("studio", ["abi", "ui", "verify", "image"], false)?
+    stage_editor_units()?
 }
 
 priv fn stage_engine()

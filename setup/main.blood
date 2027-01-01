@@ -2,6 +2,7 @@ namespace setup
 
 priv fn usage() needs { std.sys.Stdio } {
     log("Bloodline setup for Windows x64. Run from the repository root.")
+    log("  preview  Build the Windows Studio preview after fetch, using stock Bloodshot")
     log("  all      Fetch dependencies and build the studio and engine")
     log("  fetch    Download pinned dependencies and prepare the native host")
     log("  shaders  Add verified glslc and notices for optional portable GPU stamps")
@@ -101,6 +102,15 @@ priv fn dispatch(command: str, slug: str)
             build_tools()?
             build_editor()?
             doctor()?
+        }
+        "preview" => {
+            // Source-only checkouts have the upstream renderer and no private
+            // trace patches. Keep the full production pipeline separate.
+            stage_engine()?
+            check_file("$HOST/env.ps1")?
+            stage_film()?
+            binary(".engine","bloodshot.bloodline.main","bloodline")?
+            build_editor()?
         }
         "fetch" => fetch()?
         "shaders" => install_shaders()?

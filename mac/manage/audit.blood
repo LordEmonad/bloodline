@@ -57,6 +57,12 @@ priv fn inspect(mut r:Inventory,root:str,name:str) needs {std.sys.Fs} fails {std
     } else if info.kind==.File {
         if name=="assets/film/emo-mark.svg" {
             require(digest_file(path,65536)?=="dc7ee88b58a575cca2197082442ec6759a513da8ab74f450215a6a4b8de70683","Unexpected identity graphic")?
+        } else if name=="docs/build-mac.svg" {
+            require(digest_file(path,65536)?=="e29efbe5bbd978651fd8720c0f5afdfbfe35c764c4b606c6e9cf87e26acdce37","Unexpected source distribution file $name")?
+        } else if name=="docs/build-windows.svg" {
+            require(digest_file(path,65536)?=="185c5b7651a6fa0ee6cf1a8c63fab1cb6357a04887ea073f5b2ae28e6fdc1dce","Unexpected source distribution file $name")?
+        } else if name==".github/workflows/windows.yml" {
+            require(digest_file(path,65536)?=="0147683b84ee8e5df436ae0c5c7335ef00a5d334f01518012cbba8a2638409fb","Unexpected source distribution file $name")?
         } else if name.ends_with(".blood") {source_file(mut r,name,read(path,16777216)?)}
         else {source_file(mut r,name,"")}
     } else {r.findings.push("link or special file · $name")}

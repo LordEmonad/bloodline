@@ -154,6 +154,7 @@ priv fn seed_examples() needs { std.sys.Fs } fails { Problem, std.sys.IoError } 
 priv fn build_editor()
     needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, ResourceHost } fails { Problem, std.sys.IoError } {
     stage_studio()?
+    pin(".native-engine",NATIVE_LIBRARY)?
     dir("dist")?
     dir("assets")?
     dir("projects")?
@@ -171,7 +172,9 @@ priv fn build_editor()
         log(in_folder(".", index, ["--index"])?)
         log(in_folder(".", index, ["--check"])?)
     }
-    publish_editor(link_binary("studio", "studio.main", "Bloodline")?, "Bloodline.exe")?
+    let editor = link_binary("studio", "studio.main", "Bloodline")?
+    if file(ICON_PATH) { publish_editor(editor, "Bloodline.exe")? }
+    else { publish(editor, "Bloodline.exe")? }
 }
 
 priv fn run_tests()

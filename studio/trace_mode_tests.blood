@@ -1,13 +1,17 @@
 namespace studio
 
-test "Mac keeps the MetalRT backend and leaves foreign preferences intact" {
+test "Host applies native trace policy and retains the CPU preference" {
     provide {std.sys.Env.Test,std.sys.MemFs} {
         std.sys.Fs.make_dir_all(".runtime")?
         std.sys.write_text(TRACE_PREFERENCE,"cpu")?
         std.sys.Env.Test.set("BLOODSHOT_TRACE","cpu")
         let s=Studio {project:initial(),settings_open:true}
         select_trace_mode(mut s,0)
-        assert startup_trace_mode()=="auto" && s.trace_mode=="auto"
+        if std.os.target() is .Windows {
+            assert startup_trace_mode()=="cpu" && s.trace_mode=="cpu"
+        } else {
+            assert startup_trace_mode()=="auto" && s.trace_mode=="auto"
+        }
         assert read_local(TRACE_PREFERENCE)=="cpu"
     }
 }
@@ -159,8 +163,8 @@ test "3D preview manifests isolate modes and bind worker evidence and GPU runtim
         s.trace_mode="auto"
         assert restore_preview(mut s) && s.preview_id==19
         s.preview_id=0
-        // The Metal runtime is linked into the film executable on macOS.
-        std.sys.write_text(".engine/target/bloodline","new Metal renderer")?
+        // Rebuilding the native film invalidates its receipt on either platform.
+        std.sys.write_text(ACTIVE_FILM,"new renderer")?
         assert !restore_preview(mut s)
         assert !save_preview_index(s.project,19,auto,[],"auto")
         assert save_preview_index(s.project,19,preview_inputs("auto") ?? "",[],"auto")
@@ -185,5 +189,21 @@ test "Auto permits a 2D preview without 3D evidence and never reports a GPU" {
         assert restore_preview(mut s)
         update_frame_trace(mut s,".runtime/19/0.bgra")
         assert s.frame_trace.is_empty()
+    }
+}
+
+test "Windows Auto invalidates the cached preview when the runtime changes" {
+    if std.os.target() is .Windows {
+        provide {std.sys.MemFs} {
+            let _=cached_cut()?
+            let cpu=preview_inputs("cpu") ?? ""
+            let missing=preview_inputs("auto") ?? ""
+            assert !missing.is_empty() && !cpu.is_empty()
+            std.sys.Fs.make_dir_all(".engine/target/win/bin")?
+            std.sys.write_text(".engine/target/win/bin/wgpu_native.dll","fixture")?
+            let present=preview_inputs("auto") ?? ""
+            assert !present.is_empty() && missing!=present
+            assert cpu==(preview_inputs("cpu") ?? "")
+        }
     }
 }

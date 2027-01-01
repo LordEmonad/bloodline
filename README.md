@@ -1,8 +1,23 @@
-# Bloodline
+<p align="center"><img src="assets/film/emo-mark.svg" width="54" alt=""></p>
 
-**A film studio written in [Blood](https://github.com/anomalyco/blood) by The Emonad Foundation.** Light a 3D scene, animate it with keyframes or code, and cut the rendered shots together with your footage. [Bloodshot](https://github.com/anomalyco/bloodshot) renders the frames locally.
+<h1 align="center">Bloodline</h1>
 
-[Build on Apple silicon](#build-from-a-fresh-checkout) · [Explore the example films](#example-films) · [Make a first cut](#make-a-first-cut) · [MIT license](LICENSE)
+<p align="center"><strong>Light a scene, animate it and cut it into your film.</strong><br>
+Written in <strong>Blood</strong> by The Emonad Foundation · Local rendering with <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a></p>
+
+<p align="center">
+  <a href="docs/Windows.md"><img src="docs/build-windows.svg" width="268" alt="Build for Windows x64 (source preview)"></a>
+  <a href="#build-from-a-fresh-checkout"><img src="docs/build-mac.svg" width="268" alt="Build for Mac with Apple silicon (source alpha)"></a>
+</p>
+
+<p align="center">
+  <a href="docs/Windows.md#preview-scope">Windows limits</a> &nbsp;·&nbsp;
+  <a href="#example-films">Example films</a> &nbsp;·&nbsp;
+  <a href="#make-a-first-cut">Make a first cut</a> &nbsp;·&nbsp;
+  <a href="LICENSE">MIT license</a>
+</p>
+
+Both buttons open source build guides. There are no public installers for this version.
 
 > [!WARNING]
 > **Bloodline is in early development.** Expect bugs and possible changes to the project format. Work on copies, keep separate backups of your projects and original media, and check the full export before delivery.
@@ -78,9 +93,9 @@ For films written in Blood, [Bloodshot’s shared audio workflow](https://github
 
 ## Mac source alpha
 
-This tree targets Apple silicon. Bloodline's own application, helpers, tests and build tools are written in Blood. The build also uses the Blood toolchain, two pinned Bloodshot checkouts, the upstream variable-speed C helper, Apple frameworks and FFmpeg. See [credits and scope](NOTICE.md).
+The Mac alpha targets Apple silicon. Bloodline's own application, helpers, tests and build tools are written in Blood. The build also uses the Blood toolchain, two pinned Bloodshot checkouts, the upstream variable-speed C helper, Apple frameworks and FFmpeg. See [credits and scope](NOTICE.md).
 
-The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. Windows builds and standalone signed distribution are outside this alpha.
+The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. The [Windows Studio preview](docs/Windows.md) has a smaller feature set. Standalone signed distribution is outside this alpha.
 
 ## Build from a fresh checkout
 

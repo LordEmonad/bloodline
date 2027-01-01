@@ -52,7 +52,7 @@ priv fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.s
         return 2
     }
     if !std.sys.Fs.exists("$root/.native-engine/src/package.blood")? || !std.sys.Fs.exists("$root/library/package.blood")? {
-        std.sys.Stdio.eprintln("Expected the Bloodline checkout with a pinned Bloodshot source tree under .engine.")
+        std.sys.Stdio.eprintln("Expected the Bloodline checkout with a pinned Bloodshot source tree under .native-engine.")
         return 2
     }
     let rows = catalog(root)?

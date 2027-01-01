@@ -4,7 +4,7 @@ priv fn cached_cut() -> Studio needs {std.sys.Fs} fails {std.sys.IoError} {
     for path in [".runtime/.receipts",".runtime/19","assets/film","dist",".engine/target"] {
         std.sys.Fs.make_dir_all(path)?
     }
-    for path in ["assets/film/mark.png","dist/worker",".engine/target/bloodline"] {
+    for path in ["assets/film/mark.png",ACTIVE_WORKER,ACTIVE_FILM] {
         std.sys.write_text(path,"producer")?
     }
     std.sys.Fs.write_atomic(".runtime/19.wav",Vec.filled<u8>(16044,0))?
@@ -76,7 +76,7 @@ test "preview cache rejects stale producers, edits, incomplete frames and compet
         assert !restore_preview(mut s)
         assert !save_preview_index(s.project,19,before,[])
         assert remember_preview(s.project,19)
-        std.sys.write_text(".engine/target/bloodline","changed film")?
+        std.sys.write_text(ACTIVE_FILM,"changed film")?
         assert !restore_preview(mut s)
         assert remember_preview(s.project,19)
         std.sys.Fs.remove(".runtime/19/1.bgra")?

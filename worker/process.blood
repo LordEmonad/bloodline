@@ -12,17 +12,18 @@ priv fn engine() -> Engine needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoE
     let root = std.sys.Fs.resolve(".")?
     let cwd = std.path.join(root, ".engine")
     let target = std.path.join(cwd, "target")
-    let bin = "/opt/homebrew/opt/ffmpeg-full/bin"
+    let windows = std.os.target() is .Windows
+    let bin = if windows { std.path.join(target, "win/bin") } else { "/opt/homebrew/opt/ffmpeg-full/bin" }
     let path = std.sys.Env.var("PATH") ?? ""
-    let env: Vec<str> = ["PATH=$bin:$path", "NO_COLOR=1"]
+    let env: Vec<str> = [if windows { "PATH=$bin;$path" } else { "PATH=$bin:$path" }, "NO_COLOR=1"]
     // Renderers do not need access to editor API credentials or inherited overrides.
     for key in ["HOME","TMPDIR","LANG","SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "ProgramData", "ProgramFiles", "ProgramFiles(x86)", "COMSPEC", "PATHEXT", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"] {
         if std.sys.Env.var(key) is .Some(value) { env.push("$key=$value") }
     }
     Engine {
         cwd: move cwd
-        film: std.path.join(target, "bloodline")
-        probe: std.path.join(bin, "ffprobe")
+        film: std.path.join(target, if windows { "bloodline.exe" } else { "bloodline" })
+        probe: std.path.join(bin, if windows { "ffprobe.exe" } else { "ffprobe" })
         trace: if std.os.target() is .MacOs { .Auto } else { parse_trace(std.sys.Env.var("BLOODSHOT_TRACE") ?? "cpu") ?? .Cpu }
         env: move env
     }

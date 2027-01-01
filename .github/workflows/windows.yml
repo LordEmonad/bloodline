@@ -1,0 +1,64 @@
+name: Windows Studio preview
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Blood 0.0.23
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tools/blood | Out-Null
+          curl.exe -q -fsSL --retry 3 --proto '=https' --proto-redir '=https' https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-windows-x86_64.zip -o .tools/blood.zip
+          if ($LASTEXITCODE -or (Get-FileHash .tools/blood.zip).Hash -ne '5db3eb5c56217271f373b0000e5e6f8943a2eb22bf043af9d9da8aa95a2869dc') { throw 'Compiler download failed verification' }
+          tar.exe -xmf .tools/blood.zip -C .tools/blood
+          if ($LASTEXITCODE) { throw 'Extraction failed' }
+          "$pwd\.tools\blood\bin" >> $env:GITHUB_PATH
+          "BLOOD_BIN=$pwd\.tools\blood\bin\blood.exe" >> $env:GITHUB_ENV
+          "BLOOD_CC=$((Get-Command clang.exe).Source)" >> $env:GITHUB_ENV
+          "BLOOD_CACHE_DIR=$env:RUNNER_TEMP\blood-cache" >> $env:GITHUB_ENV
+      - name: Build the pinned renderer and exercise Studio
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if not defined VCToolsInstallDir exit /b 1
+          pushd setup
+          blood build setup.main --release -o ..\.tools\setup.exe || exit /b 1
+          popd
+          .tools\setup.exe fetch || exit /b 1
+          .tools\setup.exe preview || exit /b 1
+          Bloodline.exe --version || exit /b 1
+          Bloodline.exe --screenshot empty "%RUNNER_TEMP%\editor.png" || exit /b 1
+          pushd .engine
+          set "PATH=%CD%\target\win\bin;%PATH%"
+          set "BLOODSHOT_NATIVE_ROOT=%CD%"
+          set "BLOODSHOT_TRACE=cpu"
+          target\bloodline.exe --size 320x180 --still "%RUNNER_TEMP%\frame.png" --at f0 || exit /b 1
+          popd
+          if not exist "%RUNNER_TEMP%\editor.png" exit /b 1
+          if not exist "%RUNNER_TEMP%\frame.png" exit /b 1
+      - name: Test project packages
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if not defined VCToolsInstallDir exit /b 1
+          for %%p in (library setup worker mediakit studio) do (
+            pushd %%p
+            blood test --release --engine native -k "%%p." || exit /b 1
+            popd
+          )
+          git diff --exit-code

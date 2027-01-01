@@ -5,6 +5,20 @@ namespace studio
 priv struct MacSize { width:f64,height:f64 }
 
 pub extern service FolderHost {
+    priv fn module(name:u64) -> u64 = "GetModuleHandleW"
+    priv fn load_icon(instance:u64,resource:u64,kind:u32,w:i32,h:i32,flags:u32) -> u64 = "LoadImageW"
+    priv fn message_to(window:u64,kind:u32,which:u64,value:u64) -> u64 = "SendMessageW"
+    priv fn win_message(window:u64, @ptr body:[u16], @ptr title:[u16], flags:u32) -> i32 = "MessageBoxW"
+    priv fn active_window() -> u64 = "GetActiveWindow"
+    priv fn caption(window:u64, field:u32, @ptr data:[u32], length:u32) -> i32 = "DwmSetWindowAttribute"
+    priv fn set_current_directory(@ptr path: [u16]) -> i32 = "SetCurrentDirectoryW"
+    priv fn win_current() -> u64 = "GetCurrentProcess"
+    priv fn win_counters(handle:u64,@ptr mut counters:[u64],size:u32) -> i32 = "K32GetProcessMemoryInfo"
+    priv fn win_memory(@ptr mut status:[u64]) -> i32 = "GlobalMemoryStatusEx"
+    priv fn win_power(@ptr mut status:[u32]) -> i32 = "GetSystemPowerStatus"
+    priv fn win_space(path:u64,mut free:u64,total:u64,disk:u64) -> i32 = "GetDiskFreeSpaceExW"
+    priv fn win_cores(group:u16) -> u32 = "GetActiveProcessorCount"
+    priv fn win_time() -> u64 = "GetTickCount64"
     priv fn pool() -> u64 = "objc_autoreleasePoolPush"
     priv fn drain(token:u64) = "objc_autoreleasePoolPop"
     priv fn host() -> u32 = "mach_host_self"
@@ -84,6 +98,10 @@ priv fn mac_text(s:str) -> MacObject needs {FolderHost} {
 }
 
 priv fn mac_enter(root:str) -> bool needs {FolderHost} {
+    if std.os.target() is .Windows {
+        let path=std.sys.utf8_to_utf16_nul(root)
+        return FolderHost.set_current_directory(path.view_of())!=0
+    }
     if root.is_empty() || root.contains("\0") {return false}
     let pool=FolderHost.pool()
     defer FolderHost.drain(pool)
@@ -95,6 +113,7 @@ priv fn mac_enter(root:str) -> bool needs {FolderHost} {
 }
 
 pub fn alert_user(text:str) needs {FolderHost} {
+    if std.os.target() is .Windows {win_alert_user(text);return}
     let pool=FolderHost.pool()
     defer FolderHost.drain(pool)
     let alert=FolderHost.create(FolderHost.alerts())
@@ -113,6 +132,7 @@ priv fn mac_window() -> MacObject needs {FolderHost} {
 }
 
 priv fn set_caption(width:f32,height:f32) needs {FolderHost} {
+    if std.os.target() is .Windows {win_set_caption();return}
     let pool=FolderHost.pool()
     defer FolderHost.drain(pool)
     let w=mac_window()

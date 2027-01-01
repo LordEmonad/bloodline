@@ -60,7 +60,12 @@ priv fn preview_inputs(mode:str="cpu",worker:str=ACTIVE_WORKER,film:str=ACTIVE_F
     // replacement must also invalidate an Auto preview made with a fallback.
     if mode=="cpu" {return .Some("$files $metadata")}
     if mode!="auto" {return .None}
-    .Some("$files $metadata auto MetalRT")
+    if !(std.os.target() is .Windows) {return .Some("$files $metadata auto MetalRT")}
+    let dll=".engine/target/win/bin/wgpu_native.dll"
+    if !(std.sys.Fs.exists(dll) ?? true) {return .Some("$files $metadata auto missing")}
+    if !project_directory(".engine/target/win") || !project_directory(".engine/target/win/bin") {return .None}
+    let runtime=std.json.encode(preview_stamp(dll,0)?)
+    .Some("$files $metadata auto $runtime")
 }
 
 priv fn preview_device(inputs:str,mode:str,id:u64,traced:bool) -> Option<str> needs {std.sys.Fs} {
@@ -123,6 +128,7 @@ pub fn remember_preview(project:Project,id:u64,mode:str="cpu",width:u64=640) -> 
 
 pub fn restore_preview(mut s:Studio) -> bool needs {std.sys.Fs} {
     if restore_from_worker(mut s,ACTIVE_WORKER) {return true}
+    if std.os.target() is .Windows {return false}
     // An installed sibling release may have prepared this same Draft take
     // at a higher sample count. Compare the full original receipt, including
     // that specific worker, without changing any of the current build's stamps.

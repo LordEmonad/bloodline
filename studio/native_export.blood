@@ -24,5 +24,5 @@ priv fn native_still_folder(n:NativeView) -> bool needs {std.sys.Fs,std.sys.Proc
     let dir=std.path.parent_in(std.path.host_flavor(),n.still) ?? ""
     if dir.is_empty() || !project_directory(dir) {return false}
     let .Ok(folder)=try std.sys.Fs.resolve(dir) else {return false}
-    spawn_local("/usr/bin/open",[folder.clone()],".runtime/native-editor.log")
+    open_local(folder.clone(),false,".runtime/native-editor.log")
 }

@@ -62,6 +62,7 @@ priv fn mac_store(owner:MacObject,state:[u64;11]) needs {FolderHost} {
 
 @c_fn("bl_read_devices")
 pub fn mac_read_devices(_context:u64) {
+    if std.os.target() is .Windows {return}
     provide {FolderHost} { mac_refresh_devices() }
 }
 

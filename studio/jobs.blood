@@ -567,3 +567,14 @@ pub fn tick(mut s:Studio,mut sh:ui.Window,m:Mouse) needs {std.sys.Fs,ui.WindowHo
     }
     if s.preview_id>0 && !s.playing && m.drag=="" && !s.show_media && !s.show_native && !s.settings_open {update_strip(mut s,mut sh,loaded_width(s))}
 }
+
+priv fn open_local(path:str,text:bool,log:str) -> bool needs {std.sys.Process} {
+    if std.os.target() is .Windows {
+        if path.is_empty() || path.contains("\0") || path.starts_with("-") {return false}
+        let file=path.replace("/","\\")
+        if text {return spawn_local("notepad.exe",[file.clone()],log)}
+        return spawn_local("explorer.exe",[file.clone()],log)
+    }
+    if text {return spawn_local("/usr/bin/open",["-t",path.clone()],log)}
+    spawn_local("/usr/bin/open",[path.clone()],log)
+}

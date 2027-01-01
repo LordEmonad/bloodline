@@ -229,13 +229,14 @@ test "shared policy refuses malformed sizes, rates and unknown selections withou
     assert shared_decide(p).lane=="wait"
 }
 
-test "shared policy native Mac counters report units without credentials" {
+test "shared policy native counters report units without credentials" {
     provide {FolderHost,std.sys.Host} {
         let before=shared_local_load()
         let after=shared_local_load()
         std.sys.Stdio.eprintln("Native counter sample ${std.json.encode(after)}")
         assert before.sampled_ms<=after.sampled_ms
-        assert after.physical_mib>0 && after.threads>0 && after.unified
+        assert after.physical_mib>0 && after.threads>0
+        assert after.unified==!(std.os.target() is .Windows)
         assert after.cpu_percent<=101 && after.gpu_percent<=101 && after.thermal<=3
         assert after.resident_mib>0
     }
