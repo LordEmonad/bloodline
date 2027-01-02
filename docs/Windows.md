@@ -42,7 +42,7 @@ The fetch step uses pinned Blood, two Bloodshot revisions, the upstream Windows 
 
 The Windows Native Film builder stages a Blood adapter for lens cards in a temporary copy of the pinned host. ExposureStudy uses the SDR software path. Its filtering and highlights can differ from the Mac Metal renderer.
 
-The public Windows build omits private trace patches, the Mac sampler adapter, MetalRT pixel inspection, connected providers and cross-machine dispatch. Director helpers are included. The source preview requires a local toolchain and has no standalone installer.
+The public Windows build omits private trace patches, the Mac sampler adapter, MetalRT pixel inspection, connected providers and cross-machine dispatch. Director helpers are included. For the packaged app, [install the Windows preview](Desktop-Windows.md). Only the source build below requires a local toolchain.
 
 ## Make a private ZIP
 
