@@ -107,13 +107,20 @@ priv fn ui_fixture(path:str)->bool needs {std.sys.Fs} fails {std.sys.IoError} {
         "5334b0f3af3ba3ddc0e849c12490b90c50d670adae9ab070b9094c22c3679f42"
 }
 priv fn studio_suite(c:Context) needs {std.sys.Fs,std.sys.Process,std.sys.Env} fails {std.sys.IoError} {
+    // Run the full workspace with shipping optimizations. The multi-rate audio
+    // renders below exercise many instruments in one test on shared CI CPUs.
+    let tests:Vec<str>=["test","--release","--engine","native",
+        "--timeout","sounds.score.sketch: 16 s take wall-clock timing for all 11 moods=120",
+        "--timeout","sounds.score.sketch: all 11 moods deterministic, exact stem sum, ceiling, hits, and errors=120",
+        "--timeout","sounds.synth.drum_kit: all 10 styles x 41 pieces finite, non-silent, and click-free=120",
+        "--timeout","sounds.synth.horns: 10 horns multi-rate finite, pitch, pp<ff, 6s sustain, zero-alloc, bit-identity, cross-compose=120"]
     let dir="${c.root}/studio/tools"
     directory(dir)?
     directory("$dir/ui-preview")?
     let path="$dir/ui-preview/build.sh"
     if !absent(path)? {
         require(ui_fixture(path)?,"Unexpected compiler preview fixture")?
-        compiler(c,"studio",["test","--engine","native"])?
+        compiler(c,"studio",tests.clone())?
         return
     }
     let root="${c.root}/.tools/src"
@@ -122,7 +129,7 @@ priv fn studio_suite(c:Context) needs {std.sys.Fs,std.sys.Process,std.sys.Env} f
     let _=std.sys.Fs.copy_file_with(src,path,std.sys.CopyOptions {overwrite:.FailIfExists})?
     defer {if ui_fixture(path) ?? false {std.sys.Fs.remove(path) ?? ()}}
     require(ui_fixture(path)?,"Invalid compiler preview fixture")?
-    compiler(c,"studio",["test","--engine","native"])?
+    compiler(c,"studio",tests.clone())?
 }
 
 priv fn manage(c:Context,args:Vec<str>) needs {std.sys.Env,std.sys.Fs,std.sys.Process,std.sys.Clock,std.sys.Stdio} fails {std.sys.IoError} {
