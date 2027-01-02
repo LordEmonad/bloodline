@@ -98,7 +98,7 @@ priv fn creative_command(root:str,tmp:str,args:Vec<str>)->std.sys.Command {
     let start=if family=="image" || bin=="scripts/bloodshot" {0u64} else {1u64}
     for i in start..args.len() {cmd.args.push(args[i].clone())}
     cmd.cwd=engine.clone()
-    cmd.env=.Some(["PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/opt/ffmpeg-full/bin",
+    cmd.env=.Some(["PATH=$root/.engine/target/mac/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/opt/ffmpeg-full/bin",
         "HOME=$tmp/home","CFFIXED_USER_HOME=$tmp/home","TMPDIR=$tmp/tmp/",
         "XDG_CONFIG_HOME=$tmp/home/config","XDG_CACHE_HOME=$tmp/cache","CLANG_MODULE_CACHE_PATH=$tmp/cache/clang",
         "BLOOD_CACHE_DIR=$tmp/cache/blood","BLOODSHOT_METAL_CACHE=$tmp/cache/metal",

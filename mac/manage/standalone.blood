@@ -1,0 +1,92 @@
+namespace manage
+
+// Build from a clean archive under .noindex. Copy only distribution inputs.
+// Keep the separate media programs, their sources and all credits together.
+priv fn deliver(c:Context,src:str,dst:str) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
+    require(absent(dst)?,dst)?
+    run(c,"/usr/bin/ditto",["--norsrc","--noextattr","--noacl",src.clone(),dst.clone()])?
+}
+
+priv fn package_preview(c:Context,contents:str,number:str) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
+    let root=c.root
+    let media="${parent(root)}/MediaKit.noindex"
+    let payload="${c.state}/Payload.noindex"
+    let disk=parent(parent(contents))
+    let res="$contents/Resources"
+    let notices="$res/Notices"
+    for source in [
+        ("ffmpeg-9.0.2.tar.xz","8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e"),
+        ("release-3.0.6.tar.gz","be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577"),
+        ("x264-r3222.tar.gz","4587350d982daabde96848d7bddcb7a3c7d624b5445dcf36ceb4cf3d89f84afe"),
+        ("x265_4.3.tar.gz","83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121")
+    ] {
+        require(digest_file("$media/Sources/${source.0}",16777216)?==source.1,source.0)?
+    }
+    std.sys.Fs.create_dir_mode(payload,448)?
+    directory(notices)?
+    directory("$contents/Helpers")?
+    deliver(c,"$root/mac/manage-tools","$contents/Helpers/prepare")?
+    for name in ["LICENSE","NOTICE.md","assets/lucide/LICENSE"] {
+        deliver(c,"$root/$name","$notices/$name")?
+    }
+    for name in ["assets","studio/package.blood","library/package.blood","docs/mac-tools.md","docs/BLOODSHOT_FEATURES.tsv",
+        "dist/agent","dist/worker","dist/mediakit","dist/native","dist/library",
+        "mac/bs","mac/blender-plate","mac/plate-range/plan","mac/plate-range/render",
+        "mac/plate-helper/plan","mac/mocap/capture","mac/connect-chatgpt.command",
+        ".engine/scripts/BLOOD_SHA",".engine/assets",".engine/src",
+        ".engine/target/bloodline",".engine/target/project-mac",".engine/target/project_render",
+        ".engine/target/project_varispeed",".tools/blood/bin/blood",".tools/blood/bin/std-store",
+        ".tools/blood/bin/share",".native-engine/ARCHITECTURE.md",".native-engine/workspace.blood",
+        ".native-engine/skills/bloodshot",".native-engine/src",".native-engine/scripts",".native-engine/tools",
+        ".native-engine/pkg",".native-engine/assets",".native-engine/docs","examples/Into the Quiet/project.blood"] {
+        deliver(c,"$root/$name","$payload/$name")?
+    }
+    for name in ["Butterfly","ExposureStudy","FirstLight","OrbitSix","Underwater"] {
+        deliver(c,"$root/native/$name/film.blood","$payload/native/$name/film.blood")?
+    }
+    directory("$payload/.native-engine/target")?
+    let _=execute(c,payload,"$payload/dist/library",["--check"])?
+    // The Director calls these utilities directly on a private clone.
+    require(read("$root/.native-engine/.bloodline-origin",128)?=="77b210c24e4e0de72757525eb22a9f107b6b870afbfa7ef9c9cafe61b569f6b9","Native archive pin")?
+    for item in [("bloodshot.probe_cli.main","probe"),("tools.catalog.main","tool-catalog"),
+        ("bloodshot.project_cli.main","project"),("bloodshot.sheet_cli.main","sheet")] {
+        let target=".native-engine/target/${item.1}"
+        product(c,".native-engine",item.0,target)?
+        deliver(c,"$root/$target","$payload/$target")?
+    }
+    write("$payload/.native-engine/PIN","77da20a60cdfb62350a8d5d530d8c4bfa17f0304")?
+    for pair in [(".engine","Bloodshot"),(".native-engine","Bloodshot-Native"),(".tools/blood/bin","Blood")] {
+        for license in ["LICENSE","THIRD-PARTY-NOTICES.md"] {
+            deliver(c,"$root/${pair.0}/$license","$notices/${pair.1}/$license")?
+        }
+    }
+    deliver(c,"$root/.tools/blood/bin/UNICODE-LICENSE.txt","$notices/Blood/UNICODE-LICENSE.txt")?
+    for name in ["ffmpeg","ffprobe"] {
+        let file="$media/bin/$name"
+        regular(file)?
+        run(c,"/usr/bin/codesign",["--verify","--strict",file.clone()])?
+        let version=execute(c,root,file,["-version"],true)?
+        require(version.starts_with("$name version 9.0.2 ") && version.contains("--enable-gpl") &&
+            version.contains("--disable-network") && version.contains("--enable-libx264") &&
+            version.contains("--enable-libx265") && version.contains("--enable-libzimg"),name)?
+        let libs=execute(c,root,"/usr/bin/otool",["-L",file.clone()],true)?
+        for line in libs.lines() {
+            let lib=line.trim()
+            require(lib=="$file:" || lib.starts_with("/usr/lib/") || lib.starts_with("/System/Library/"),lib)?
+        }
+        deliver(c,file,"$payload/.engine/target/mac/bin/$name")?
+    }
+    for name in ["ffmpeg-9.0.2.tar.xz","release-3.0.6.tar.gz","x264-r3222.tar.gz","x265_4.3.tar.gz",
+        "x264.pc","x265.pc","zimg.pc","Build.txt"] {
+        regular("$media/Sources/$name")?
+        deliver(c,"$media/Sources/$name","$disk/Media Sources/$name")?
+    }
+    for name in ["COPYING.GPLv2","FFmpeg.txt","x264.txt","x265.txt","zimg.txt","Credits.txt"] {
+        deliver(c,"$media/Notices/$name","$notices/Media/$name")?
+    }
+    deliver(c,"$media/Read Me.txt","$disk/Read Me.txt")?
+    std.sys.Fs.symlink("/Applications","$disk/Applications")?
+    run(c,"/usr/bin/codesign",["--verify","--strict","$payload/.engine/target/bloodline"])?
+    write("$res/Runtime.txt","$number ${fingerprint(payload)?}")?
+    run(c,"/usr/bin/ditto",["-c","-k","--norsrc","--noextattr","--noacl",payload.clone(),"$res/Runtime.zip"])?
+}
