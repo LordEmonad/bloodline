@@ -3,6 +3,27 @@ namespace setup
 // Every archive and both source trees have an immutable ID. Network access
 // belongs to the explicit fetch/all commands. The normal build stays offline.
 priv const FFMPEG: str = "ffmpeg-n8.1.4-49-gaa9f7a5289-win64-gpl-shared-8.1"
+// Match the Native Film and Library source revision used by the Mac build.
+priv const NATIVE_LIBRARY:str="77da20a60cdfb62350a8d5d530d8c4bfa17f0304"
+
+priv fn native_sources() needs {std.sys.Fs,std.sys.Process,std.sys.Stdio} fails {Problem,std.sys.IoError} {
+    let root=".native-engine"
+    if !std.sys.Fs.exists(root)? {
+        log("Fetching the pinned Bloodshot Library source")
+        let tmp=".native-engine.staging"
+        require(!std.sys.Fs.exists(tmp)?, "Inspect $tmp before retrying")?
+        let _=in_folder(".","git.exe",["init","-q",tmp.clone()])?
+        let _=in_folder(tmp,"git.exe",["fetch","--depth=1","https://github.com/anomalyco/bloodshot.git",NATIVE_LIBRARY])?
+        let _=in_folder(tmp,"git.exe",["-c","core.autocrlf=false","checkout","--detach",NATIVE_LIBRARY])?
+        pin(tmp,NATIVE_LIBRARY)?
+        std.sys.Fs.rename(tmp,root)?
+    }
+    pin(root,NATIVE_LIBRARY)?
+    dir("$root/target")?
+    require(read("$root/scripts/BLOOD_SHA")?.trim()==BLOOD,"Library compiler revision mismatch")?
+    package_tree(root,["abi","ui","audio","color","timeline","noise","math","materials","motion"],true)?
+}
+
 priv const WGPU: str = "wgpu-windows-x86_64-msvc-release"
 priv const DEPS: str = ".tools/host"
 
@@ -67,6 +88,7 @@ priv fn fetch()
     checkout("blood", "v0.0.23", BLOOD)?
     checkout("bloodshot", "v0.1.1", SHOT)?
     stage_engine()?
+    native_sources()?
     stage_studio()?
     dir(DEPS)?
     dir("$HOST/downloads")?

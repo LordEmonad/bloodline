@@ -1,0 +1,22 @@
+namespace setup
+
+// Build the public project tools from the pinned checkout without the
+// optional trace patches. Keep generated files out of the engine sources.
+priv fn preview_media()
+    needs {std.sys.Fs,std.sys.Process,std.sys.Env,std.sys.Stdio} fails {Problem,std.sys.IoError} {
+    stage_engine()?
+    check_file("$HOST/env.ps1")?
+    let out="${local_build()?}/.engine"
+    dir(out)?
+    let temp=std.r#test.TempDir.new_in(out,"media")?
+    defer std.r#test.TempDir.close_quiet(move temp)
+    let stage=temp.path()
+    export_tree(".engine",stage,[SHOT,"--","src","tools","scripts/project/varispeed.c","workspace.blood"])?
+    package_tree(stage,["abi","ui","audio","color","timeline","noise","math","materials","motion"],true)?
+    project_paths(stage)?
+    trace_project_targets(stage,out)?
+    build_varispeed(stage)?
+    for name in ["project","project_render"] {
+        publish("$out/$name.exe",".engine/target/$name.exe")?
+    }
+}

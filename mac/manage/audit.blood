@@ -57,6 +57,16 @@ priv fn inspect(mut r:Inventory,root:str,name:str) needs {std.sys.Fs} fails {std
     } else if info.kind==.File {
         if name=="assets/film/emo-mark.svg" {
             require(digest_file(path,65536)?=="dc7ee88b58a575cca2197082442ec6759a513da8ab74f450215a6a4b8de70683","Unexpected identity graphic")?
+        } else if name=="docs/build-mac.svg" {
+            require(digest_file(path,65536)?=="0ec9e590d339c86d00b4b8a6a914c0f798344f41609ba0b774cc893b6d50fbf5","Unexpected source distribution file $name")?
+        } else if name=="docs/build-windows.svg" {
+            require(digest_file(path,65536)?=="7bcd944b2d1de78adf0b54c046b9bdb634afcd31cce2981428f441f1e0ad4393","Unexpected source distribution file $name")?
+        } else if name=="docs/download-mac.svg" {
+            require(digest_file(path,65536)?=="26a69613348d3ccd21ee32f7b3030be6d6e19205e014342df21304081aaec005","Unexpected source distribution file $name")?
+        } else if name=="docs/download-windows.svg" {
+            require(digest_file(path,65536)?=="6bd1c811916fab0f7ee7cb79c6eff0d1e828b05262bb8605ba7c4b58d1a246a2","Unexpected source distribution file $name")?
+        } else if name==".github/workflows/windows.yml" {
+            require(digest_file(path,65536)?=="bf0d8e64aff99e273913bfb9e215bf367e90640aa0192181814516468ee8c231","Unexpected source distribution file $name")?
         } else if name.ends_with(".blood") {source_file(mut r,name,read(path,16777216)?)}
         else {source_file(mut r,name,"")}
     } else {r.findings.push("link or special file · $name")}

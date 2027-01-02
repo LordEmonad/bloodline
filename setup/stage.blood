@@ -24,9 +24,9 @@ priv fn runtime_manifest(original: str, path: str) -> str {
     out
 }
 
-priv fn stage_tree(relative: str, dst_root: str, runtime: bool)
+priv fn stage_tree(relative: str, dst_root: str, runtime: bool, source:str=".tools/src")
     needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
-    let src = ".tools/src/pkg/$relative"
+    let src = "$source/pkg/$relative"
     let dst = "$dst_root/$relative"
     dir(dst)?
     for item in std.sys.Fs.list(src)? {
@@ -36,7 +36,7 @@ priv fn stage_tree(relative: str, dst_root: str, runtime: bool)
         let from = "$src/$name"
         let to = "$dst/$name"
         match item.kind {
-            .Dir => stage_tree(child, dst_root, runtime)?
+            .Dir => stage_tree(child, dst_root, runtime, source)?
             .File => {
                 if runtime && name == "package.blood" {
                     std.sys.write_text(to, runtime_manifest(read(from)?, relative))?
@@ -75,6 +75,7 @@ priv fn stage_studio()
     needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Problem, std.sys.IoError } {
     pin(".tools/src", BLOOD)?
     package_tree("studio", ["abi", "ui", "verify", "image"], false)?
+    stage_editor_units()?
 }
 
 priv fn stage_engine()

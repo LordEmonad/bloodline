@@ -62,7 +62,7 @@ priv fn take_start(mut s:Studio) needs {std.sys.Fs,std.sys.Process} {
     }
     let root=std.sys.Fs.resolve(".") ?? ""
     let .Ok(helper)=try std.sys.Fs.read_regular_bounded_nofollow("dist/helios",4000000) else {return}
-    let .Ok(image)=try std.sys.Fs.read_regular_bounded_nofollow("native/${n.slug}/film",67108864) else {return}
+    let .Ok(image)=try std.sys.Fs.read_regular_bounded_nofollow("native/${n.slug}/$FILM_FILE",67108864) else {return}
     let id=std.perf.now_ns()
     let dir=".runtime/take-$id"
     if root.is_empty() || dispatch.digest(helper.view_of())!=COMPUTE_IMAGE || !trusted_film(n) ||

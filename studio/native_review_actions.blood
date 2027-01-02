@@ -61,7 +61,7 @@ priv fn review_action(mut s:Studio,mut sh:ui.Window,action:str)
         let folder=review_folder(id)
         if project_directory("exports") && project_directory(folder) {
             if (try std.sys.Fs.resolve(folder)) is .Ok(path) {
-                if spawn_local("/usr/bin/open",[path.clone()],".runtime/native-editor.log") {return}
+                if open_local(path.clone(),false,".runtime/native-editor.log") {return}
             }
         }
         notify(mut s,"See $folder")

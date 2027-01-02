@@ -1,5 +1,26 @@
 namespace manage
 
+test "preview upgrades own only runtime files and reject modified helpers" {
+    provide {std.sys.MemFs} {
+        let root="/Preview.noindex/Bloodline"
+        std.sys.Fs.make_dir_all(root)?
+        for name in components() {directory("$root/$name")?}
+        write("$root/dist/worker","original")?
+        let expected=fingerprint(root)?
+        for name in [".runtime","exports","projects","native","modules","examples"] {
+            assert !components().contains(name)
+            directory("$root/$name")?
+            write("$root/$name/user file","keep")?
+        }
+        assert fingerprint(root)?==expected
+        write("$root/dist/worker","changed")?
+        assert fingerprint(root)?!=expected
+        std.sys.Fs.remove("$root/dist/worker")?
+        std.sys.Fs.symlink("../projects/user file","$root/dist/worker")?
+        assert (try fingerprint(root)).is_err()
+    }
+}
+
 test "motion rates are canonical, inclusive and bounded" {
     assert valid_fps("10") && valid_fps("120")
     for s in ["9","010","121","1.2","-10","10,scale=1:1",""] {assert !valid_fps(s)}

@@ -32,7 +32,7 @@ priv fn native_create(mut s:Studio,source:str,prefix:str) needs {std.sys.Fs} {
 priv fn trusted_film(n:NativeView) -> bool needs {std.sys.Fs} {
     if !n.built || !native_slug(n.slug) || n.source=="" || n.trusted_source!=n.source ||
         native_source(n.slug)!=n.source || n.trusted_binary.is_none() {return false}
-    let info=std.sys.Fs.lstat("native/${n.slug}/film") catch {std.sys.IoError {..}=>return false}
+    let info=std.sys.Fs.lstat("native/${n.slug}/$FILM_FILE") catch {std.sys.IoError {..}=>return false}
     info.kind is .File && info.len>0 && n.trusted_binary==.Some(info)
 }
 
@@ -227,7 +227,7 @@ priv fn poll_native(mut s:Studio,mut sh:ui.Window) needs {std.sys.Fs,ui.WindowHo
             s.native.params=move page
             s.native.tab="params"
         } else if kind=="build" {
-            let binary=std.sys.Fs.lstat("native/$slug/film") catch {std.sys.IoError {..}=>return}
+            let binary=std.sys.Fs.lstat("native/$slug/$FILM_FILE") catch {std.sys.IoError {..}=>return}
             s.native.trusted_source=s.native.source.clone()
             s.native.trusted_binary=.Some(binary)
             s.native.built=true

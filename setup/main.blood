@@ -2,6 +2,8 @@ namespace setup
 
 priv fn usage() needs { std.sys.Stdio } {
     log("Bloodline setup for Windows x64. Run from the repository root.")
+    log("  media    Build the preview Media tools from pinned source")
+    log("  preview  Build the Windows Studio preview after fetch, using stock Bloodshot")
     log("  all      Fetch dependencies and build the studio and engine")
     log("  fetch    Download pinned dependencies and prepare the native host")
     log("  shaders  Add verified glslc and notices for optional portable GPU stamps")
@@ -23,6 +25,7 @@ priv fn usage() needs { std.sys.Stdio } {
     log("  smoke    Verify a real shot, repeated stills and decoded output")
     log("  integration   Run the additional native engine tests after tools")
     log("  doctor   Verify local toolchain revisions and runtime files")
+    log("  preview-zip  Test and package the Windows editor and Media for private use")
     log("  portable   Package and test a private copy under dist/Bloodline")
 }
 
@@ -102,6 +105,14 @@ priv fn dispatch(command: str, slug: str)
             build_editor()?
             doctor()?
         }
+        "preview" => {
+            // Source-only checkouts have the upstream renderer and no private
+            // trace patches. Keep the full production pipeline separate.
+            preview_media()?
+            preview_studio_tools()?
+            build_editor()?
+        }
+        "media" => preview_media()?
         "fetch" => fetch()?
         "shaders" => install_shaders()?
         "stage" => {
@@ -126,6 +137,7 @@ priv fn dispatch(command: str, slug: str)
         }
         "test" => run_tests()?
         "smoke" => smoke(".")?
+        "preview-zip" => preview_zip()?
         "portable" => portable()?
         "integration" => compile("tests/engine", ["test", "--engine", "native", "--show-output"], false)?
         "doctor" => doctor()?

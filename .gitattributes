@@ -6,3 +6,7 @@
 *.wav binary
 # The offline dispatch protocol binds this file by the exact byte digest.
 film/bloodline.blood -text
+docs/build-*.svg text eol=lf
+docs/download-*.svg text eol=lf
+.github/workflows/windows.yml text eol=lf
+assets/film/emo-mark.svg text eol=lf

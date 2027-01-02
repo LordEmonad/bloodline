@@ -11,6 +11,18 @@ priv struct MacRange { start:u64,length:u64 }
 // AppKit retains the view. Its pending path is copied, then consumed
 // once by the editor on the same thread. No event retains Blood memory.
 pub extern service DropHost {
+    @c_symbol("bloodline_drop_proc")
+    priv fn proc() -> std.ffi.CFn<fn(u64,u32,u64,i64,u64,u64) -> i64>;
+    priv fn install(hwnd:u64,cb:std.ffi.CFn<fn(u64,u32,u64,i64,u64,u64) -> i64>,id:u64,data:u64) -> i32 = "SetWindowSubclass"
+    priv fn pending(hwnd:u64,cb:std.ffi.CFn<fn(u64,u32,u64,i64,u64,u64) -> i64>,id:u64,mut data:u64) -> i32 = "GetWindowSubclass"
+    priv fn remove(hwnd:u64,cb:std.ffi.CFn<fn(u64,u32,u64,i64,u64,u64) -> i64>,id:u64) -> i32 = "RemoveWindowSubclass"
+    priv fn forward(hwnd:u64,msg:u32,w:u64,l:i64) -> i64 = "DefSubclassProc"
+    priv fn accept(hwnd:u64,on:i32) = "DragAcceptFiles"
+    priv fn query(handle:u64,index:u32,@ptr mut path:[u16],capacity:u32) -> u32 = "DragQueryFileW"
+    priv fn finish(handle:u64) = "DragFinish"
+    priv fn owner(hwnd:u64,pid:u64) -> u32 = "GetWindowThreadProcessId"
+    priv fn thread_id() -> u32 = "GetCurrentThreadId"
+    priv fn class_name(hwnd:u64,@ptr mut name:[u16],cap:i32) -> i32 = "GetClassNameW"
     priv fn key(name:std.ffi.CStr) -> u64 = "sel_registerName"
     priv fn get(owner:MacObject,key:u64) -> Option<MacObject> = "objc_getAssociatedObject"
     priv fn set(owner:MacObject,key:u64,value:Option<MacObject>,policy:u64) = "objc_setAssociatedObject"
@@ -55,6 +67,7 @@ pub fn mac_drag_enter(_view:MacObject,_sel:u64,_sender:MacObject) -> u64 {1}
 
 @c_fn("bl_drag_perform")
 pub fn mac_drag_perform(view:MacObject,_sel:u64,sender:MacObject) -> bool {
+    if std.os.target() is .Windows {return false}
     provide {DropHost} {
         let classes=DropHost.list(DropHost.arrays(),DropHost.urls())
         let .Some(files)=DropHost.read(DropHost.board(sender),classes,0) else {return false}
@@ -109,6 +122,7 @@ priv fn mac_attach_drop(parent:MacObject) -> u64 needs {DropHost} {
 }
 
 pub fn drop_start() -> u64 needs {FolderHost,DropHost} {
+    if std.os.target() is .Windows {return win_drop_start()}
     let window=mac_window()
     if window.raw==0 {return 0}
     let .Some(parent)=DropHost.content(window) else {return 0}
@@ -116,6 +130,7 @@ pub fn drop_start() -> u64 needs {FolderHost,DropHost} {
 }
 
 pub fn drop_stop(hwnd:u64) needs {DropHost} {
+    if std.os.target() is .Windows {win_drop_stop(hwnd);return}
     let key=DropHost.key(c"blActiveDropView")
     if DropHost.get(DropHost.views(),key) is .Some(view) {
         if hwnd==view.raw {
@@ -126,6 +141,7 @@ pub fn drop_stop(hwnd:u64) needs {DropHost} {
 }
 
 priv fn drop_take(hwnd:u64) -> Option<str> needs {DropHost} {
+    if std.os.target() is .Windows {return win_drop_take(hwnd)}
     if hwnd==0 {return .None}
     let .Some(view)=DropHost.get(DropHost.views(),DropHost.key(c"blActiveDropView")) else {return .None}
     if hwnd!=view.raw {return .None}

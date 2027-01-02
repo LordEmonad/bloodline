@@ -10,12 +10,12 @@ test "a portable take binds the active verified build, selected settings and nor
         let src="// bloodline-asset assets/a.png\r\n"
         let canonical=src.replace("\r\n","\n")
         std.sys.Fs.write_atomic("native/Shot/film.blood",src)?
-        std.sys.Fs.write_atomic("native/Shot/film","pinned")?
+        std.sys.Fs.write_atomic("native/Shot/$FILM_FILE","pinned")?
         std.sys.Fs.write_atomic("$root/film.blood",canonical)?
         std.sys.Fs.write_atomic("assets/a.png","sky")?
         std.sys.Fs.write_atomic("$root/assets/a.png","sky")?
         let .Some(st)=pilot_stamp("assets/a.png",0) else {assert false;return}
-        let binary=std.sys.Fs.lstat("native/Shot/film")?
+        let binary=std.sys.Fs.lstat("native/Shot/$FILM_FILE")?
         let n=NativeView {slug:"Shot",source:src.clone(),trusted_source:src.clone(),built:true,
             trusted_binary:.Some(binary),clean:true,clean_source:src.clone(),clean_values:"[]"}
         let task=TakePreparation {id:77,slug:"Shot",binary:dispatch.digest("pinned"),image:n.trusted_binary,values:"[]"}

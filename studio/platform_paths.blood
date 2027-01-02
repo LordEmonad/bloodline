@@ -2,9 +2,10 @@ namespace studio
 
 // Keep host-specific binary names together. Capability checks, startup,
 // cache fingerprints and child launches must agree on the exact executable.
-priv const ACTIVE_WORKER:str="dist/worker"
-priv const ACTIVE_FILM:str=".engine/target/bloodline"
-priv const DIRECTOR_TOOL:str="dist/agent"
-priv const MEDIA_TOOL:str="dist/mediakit"
-priv const NATIVE_TOOL:str="dist/native"
-priv const BLOOD_TOOL:str=".tools/blood/bin/blood"
+pub const ACTIVE_WORKER:str=if std.os.target() is .Windows {"dist/worker.exe"} else {"dist/worker"}
+pub const ACTIVE_FILM:str=if std.os.target() is .Windows {".engine/target/bloodline.exe"} else {".engine/target/bloodline"}
+priv const DIRECTOR_TOOL:str=if std.os.target() is .Windows {"dist/agent.exe"} else {"dist/agent"}
+priv const MEDIA_TOOL:str=if std.os.target() is .Windows {"dist/mediakit.exe"} else {"dist/mediakit"}
+priv const NATIVE_TOOL:str=if std.os.target() is .Windows {"dist/native.exe"} else {"dist/native"}
+priv const BLOOD_TOOL:str=if std.os.target() is .Windows {".tools/blood/bin/blood.exe"} else {".tools/blood/bin/blood"}
+priv const FILM_FILE:str=if std.os.target() is .Windows {"film.exe"} else {"film"}

@@ -21,7 +21,7 @@ test "custom delivery preserves default commands and refuses busy, untrusted, un
         std.sys.Fs.make_dir_all(".runtime")?
         std.sys.Fs.make_dir_all("native/Shot")?
         std.sys.write_text("native/Shot/film.blood",src)?
-        std.sys.write_text("native/Shot/film","test binary")?
+        std.sys.write_text("native/Shot/$FILM_FILE","test binary")?
         let s=Studio {project:initial(),attach_frame:true}
         assert !delivery_direct(mut s,"/bs render")
         assert !delivery_direct(mut s,"/bs still")
@@ -36,7 +36,7 @@ test "custom delivery preserves default commands and refuses busy, untrusted, un
         assert s.show_native && !s.attach_frame && !s.native.built && s.native.job.id==0
         s.native.built=true
         s.native.trusted_source=src.clone()
-        s.native.trusted_binary=.Some(std.sys.Fs.lstat("native/Shot/film")?)
+        s.native.trusted_binary=.Some(std.sys.Fs.lstat("native/Shot/$FILM_FILE")?)
         assert trusted_film(s.native)
         assert delivery_direct(mut s,cmd) && !s.native.clean && s.native.job.id==0
         assert s.status.contains("Verify")

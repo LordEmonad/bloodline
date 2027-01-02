@@ -7,7 +7,7 @@ priv fn dropped_movie(path:str) -> bool {
     for ch in path.chars() {
         if ch<32 || ch=='"' || ch=='<' || ch=='>' || ch=='?' || ch=='*' || ch=='|' {return false}
     }
-    for part in path[1..path.len()].clone().split("/") {
+    for part in recovery_components(path).split("/") {
         if part.is_empty() || part.ends_with(".") || part.ends_with(" ") {return false}
         let stem=part.split(".")[0].trim().lower()
         if stem=="nul" || stem=="prn" || stem=="aux" || stem=="con" ||

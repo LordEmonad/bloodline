@@ -1,0 +1,173 @@
+namespace studio
+
+priv fn win_alert_user(text:str) needs {FolderHost} {
+    let body=std.sys.utf8_to_utf16_nul(text)
+    let title=std.sys.utf8_to_utf16_nul("Bloodline")
+    let _=FolderHost.win_message(FolderHost.active_window(),body.view_of(),title.view_of(),48)
+}
+
+// GetActiveWindow only returns a window from the calling thread's queue.
+priv fn win_set_caption() needs {FolderHost} {
+    let handle=FolderHost.active_window()
+    if handle==0 {return}
+    let dark:[u32;1]=[1]
+    let background:[u32;1]=[0x171210]
+    let _=FolderHost.caption(handle,20,dark,4)
+    let _=FolderHost.caption(handle,35,background,4)
+    let module=FolderHost.module(0)
+    // Shared icons belong to the process module. WM_SETICON uses 0 for the
+    // title bar and 1 for task switching. The resource group holds all DPIs.
+    for style in 0..2u64 {
+        let side:i32=if style==0 {20} else {64}
+        let icon=FolderHost.load_icon(module,1,1,side,side,32768)
+        if icon!=0 {let _=FolderHost.message_to(handle,128,style,icon)}
+    }
+}
+
+// Win64 SUBCLASSPROC. Keep exactly one HDROP in the window's ref data
+// until the UI loop takes ownership. The callback never touches Studio.
+priv const DROP_KEY:u64=0x424c4450
+priv const WM_DROPFILES:u32=0x233
+priv const WM_NCDESTROY:u32=0x82
+
+@c_fn("bloodline_drop_proc")
+pub fn drop_callback(hwnd:u64,msg:u32,w:u64,l:i64,id:u64,data:u64) -> i64 {
+    if !(std.os.target() is .Windows) {return 0}
+    provide {DropHost} {
+        if msg==WM_DROPFILES {
+            if w!=0 && (data!=0 || DropHost.install(hwnd,DropHost.proc(),id,w)==0) {
+                DropHost.finish(w)
+            }
+            return 0
+        }
+        if msg==WM_NCDESTROY {
+            let _=DropHost.remove(hwnd,DropHost.proc(),id)
+            if data!=0 {DropHost.finish(data)}
+        }
+        DropHost.forward(hwnd,msg,w,l)
+    }
+}
+
+priv fn drop_install(hwnd:u64) -> bool needs {DropHost} {
+    if hwnd==0 || DropHost.owner(hwnd,0)!=DropHost.thread_id() {return false}
+    let held:u64=0
+    if DropHost.pending(hwnd,DropHost.proc(),DROP_KEY,mut held)!=0 {return false}
+    if DropHost.install(hwnd,DropHost.proc(),DROP_KEY,0)==0 {return false}
+    DropHost.accept(hwnd,1)
+    true
+}
+
+priv fn win_drop_start() -> u64 needs {FolderHost,DropHost} {
+    let hwnd=FolderHost.active_window()
+    if hwnd==0 {return 0}
+    let name:[u16;64]=[0;64]
+    let n=DropHost.class_name(hwnd,mut name,64)
+    if n!=18 || (std.utf16.utf16_to_utf8_strict(name[0..18]) ?? "")!="BloodUiWindowClass" {return 0}
+    if drop_install(hwnd) {hwnd} else {0}
+}
+
+priv fn win_drop_stop(hwnd:u64) needs {DropHost} {
+    let held:u64=0
+    if hwnd==0 || DropHost.pending(hwnd,DropHost.proc(),DROP_KEY,mut held)==0 {return}
+    DropHost.accept(hwnd,0)
+    if DropHost.remove(hwnd,DropHost.proc(),DROP_KEY)!=0 && held!=0 {DropHost.finish(held)}
+}
+
+priv fn win_drop_take(hwnd:u64) -> Option<str> needs {DropHost} {
+    let held:u64=0
+    if hwnd==0 || DropHost.pending(hwnd,DropHost.proc(),DROP_KEY,mut held)==0 || held==0 {return .None}
+    if DropHost.install(hwnd,DropHost.proc(),DROP_KEY,0)==0 {return .None}
+    defer DropHost.finish(held)
+    // Query one extra unit so a path truncated at the buffer limit cannot open a different file.
+    let path:[u16;32768]=[0;32768]
+    if DropHost.query(held,0xffffffff,mut path,0)!=1 {return .Some("")}
+    let n=DropHost.query(held,0,mut path,32768)
+    if n==0 || n>=32767 {return .Some("")}
+    .Some(std.utf16.utf16_to_utf8_strict(path[0..n.to_u64()]) ?? "")
+}
+
+priv fn wave_command(text: str) -> Option<str> needs { SoundHost } {
+    let cmd = std.sys.utf8_to_utf16_nul(text)
+    let reply: [u16; 64] = [0; 64]
+    if SoundHost.send(cmd.view_of(), mut reply, 64, 0) != 0 { return .None }
+    (try std.sys.utf16_slice_to_utf8(reply)).ok()
+}
+
+// Independent Studio and media preview devices. MCI sample positions are
+// 32-bit, so reject a seek beyond that range instead of wrapping it.
+priv fn wave_name(slot:u32) -> str {
+    if slot==0 {"blStudioPlayer"} else {"blMediaPlayer"}
+}
+
+priv fn wave_safe(path:str) -> bool {
+    if path.is_empty() || path.contains("\"") {return false}
+    for c in path.chars() {if c<32 {return false}}
+    true
+}
+
+priv fn wave_rate(name:str) -> u64 needs {SoundHost} {
+    std.num.parse_u64(wave_command("status $name samplespersec") ?? "") ?? 0
+}
+
+priv fn wave_open(slot:u32,path:str) -> u32 needs {SoundHost} {
+    if !wave_safe(path) {return 0}
+    let name=wave_name(slot)
+    let file=path.replace("/", "\\")
+    let _=wave_command("close $name")
+    if wave_command("open \"$file\" type waveaudio alias $name").is_none() {return 0}
+    let rate=wave_rate(name)
+    if rate>0 && rate<=384000 && wave_command("set $name time format samples").is_some() {
+        return rate.to_u32()
+    }
+    let _=wave_command("close $name")
+    0
+}
+
+priv fn wave_start(slot:u32,sample:u64) -> i32 needs {SoundHost} {
+    if sample>4294967295 {return 0}
+    let name=wave_name(slot)
+    if wave_command("play $name from $sample").is_some() {1} else {0}
+}
+
+priv fn wave_micros(pos:u64,rate:u64) -> i64 {
+    if rate==0 || rate>384000 || pos>4294967295 {return -1}
+    ((pos*1000000+rate/2)/rate).to_i64()
+}
+
+priv fn wave_position() -> i64 needs {SoundHost} {
+    let name=wave_name(0)
+    if (wave_command("status $name mode") ?? "")!="playing" {return -1}
+    let pos=std.num.parse_u64(wave_command("status $name position") ?? "") ?? 4294967296
+    wave_micros(pos,wave_rate(name))
+}
+
+// Missing readings stay unknown. Do not count system memory twice or
+// assume an idle GPU when the native counter is unavailable.
+priv fn win_sample() -> SharedLoad needs {FolderHost} {
+    let load=SharedLoad {}
+    let memory:[u64;8]=[0;8]
+    memory[0]=64
+    if FolderHost.win_memory(mut memory)!=0 {
+        load.physical_mib=memory[1]>>20
+        load.ram_mib=memory[2]>>20
+    }
+    // PROCESS_MEMORY_COUNTERS on Win64. WorkingSetSize follows the two
+    // DWORD fields and PeakWorkingSetSize.
+    let usage:[u64;9]=[0;9]
+    usage[0]=72
+    if FolderHost.win_counters(FolderHost.win_current(),mut usage,72)!=0 {
+        load.resident_mib=usage[2]>>20
+    }
+    let power:[u32;3]=[0;3]
+    if FolderHost.win_power(mut power)!=0 {
+        let ac=power[0]&255
+        load.power_known=ac<=1
+        load.battery=ac==0
+        load.low_power=(power[0]>>24)==1
+    }
+    let available:u64=0
+    if FolderHost.win_space(0,mut available,0,0)!=0 {load.disk_mib=available>>20}
+    load.threads=FolderHost.win_cores(65535).to_u64()
+    load.sampled_ms=FolderHost.win_time()
+    load
+}

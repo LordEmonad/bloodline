@@ -8,6 +8,7 @@ priv struct MacObject { priv raw:u64 }
 priv fn mac_nil() -> MacObject { MacObject {raw:0} }
 
 pub extern service SoundHost {
+    priv fn send(@ptr command: [u16], @ptr mut reply: [u16], count: u32, callback: u64) -> u32 = "mciSendStringW"
     priv fn pool() -> u64 = "objc_autoreleasePoolPush"
     priv fn drain(token:u64) = "objc_autoreleasePoolPop"
     priv fn key(name:std.ffi.CStr) -> u64 = "sel_registerName"
@@ -37,6 +38,7 @@ priv fn audio_key(slot:u32) -> u64 needs {SoundHost} {
 
 priv fn audio_stop(slot:u32) needs {SoundHost} {
     if slot>1 {return}
+    if std.os.target() is .Windows {let _=wave_command("close ${wave_name(slot)}");return}
     let cls=SoundHost.players()
     let key=audio_key(slot)
     let player=SoundHost.get(cls,key) ?? mac_nil()
@@ -48,6 +50,7 @@ priv fn audio_stop(slot:u32) needs {SoundHost} {
 
 priv fn audio_open(slot:u32,path:str) -> u32 needs {SoundHost} {
     if slot>1 || path.is_empty() || path.contains("\0") {return 0}
+    if std.os.target() is .Windows {return wave_open(slot,path)}
     let pool=SoundHost.pool()
     defer SoundHost.drain(pool)
     let text=SoundHost.text(SoundHost.alloc(SoundHost.strings()),std.bytes.of_str(path).view_of(),path.len(),4)
@@ -67,6 +70,7 @@ priv fn audio_open(slot:u32,path:str) -> u32 needs {SoundHost} {
 
 priv fn audio_start(slot:u32,sample:u64) -> i32 needs {SoundHost} {
     if slot>1 {return 0}
+    if std.os.target() is .Windows {return wave_start(slot,sample)}
     let pool=SoundHost.pool()
     defer SoundHost.drain(pool)
     let p=SoundHost.get(SoundHost.players(),audio_key(slot)) ?? mac_nil()
@@ -79,6 +83,7 @@ priv fn audio_start(slot:u32,sample:u64) -> i32 needs {SoundHost} {
 
 // A stopped device falls back to the Studio picture clock.
 priv fn audio_position() -> i64 needs {SoundHost} {
+    if std.os.target() is .Windows {return wave_position()}
     let p=SoundHost.get(SoundHost.players(),audio_key(0)) ?? mac_nil()
     if p.raw==0 || !SoundHost.playing(p) {return -1}
     (SoundHost.time(p)*1000000.0+0.5).to_i64()

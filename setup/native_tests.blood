@@ -52,7 +52,7 @@ test "native film staging never adopts a neighboring manifest or source" {
         assert read("temp/src/examples/flagship/custom_film.blood")? == NATIVE_FIXTURE
         assert std.sys.Fs.list("temp/src/examples/flagship")?.len() == 1
         assert !std.sys.Fs.exists(".engine")?
-        assert !std.sys.Fs.exists("native/Sketch/film")?
+        assert !std.sys.Fs.exists("native/Sketch/$FILM_FILE")?
     }
 }
 
@@ -67,9 +67,9 @@ test "native film input and output reject symbolic links and directories" {
         assert reviewed_film("One").is_empty()
         dir("native/Two")?
         std.sys.write_text("native/Two/film.blood",NATIVE_FIXTURE)?
-        std.sys.Fs.symlink("../../elsewhere/missing","native/Two/film")?
+        std.sys.Fs.symlink("../../elsewhere/missing","native/Two/$FILM_FILE")?
         assert reviewed_film("Two").is_empty()
-        dir("native/Three/film")?
+        dir("native/Three/$FILM_FILE")?
         std.sys.write_text("native/Three/film.blood",NATIVE_FIXTURE)?
         assert reviewed_film("Three").is_empty()
     }
@@ -78,7 +78,7 @@ test "native film input and output reject symbolic links and directories" {
 test "native publication preserves the previous build if the source changes or linking fails" {
     provide { std.sys.MemFs } {
         dir("native/One")?
-        let out = "native/One/film"
+        let out = "native/One/$FILM_FILE"
         let film = "native/One/film.blood"
         std.sys.write_text(film,NATIVE_FIXTURE)?
         std.sys.write_text(out,"MZ previous")?

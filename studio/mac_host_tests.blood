@@ -12,6 +12,7 @@ test "Mac sampling wraps ticks and expires stale load" {
 }
 
 test "Mac counters publish device snapshots and valid system sizes" {
+    if std.os.target() is .Windows {return}
     provide {FolderHost} {
         let pool=FolderHost.pool()
         defer FolderHost.drain(pool)
@@ -26,7 +27,7 @@ test "Mac counters publish device snapshots and valid system sizes" {
     }
 }
 
-test "Mac audio rejects invalid slots and falls back on missing files" {
+test "Studio audio rejects invalid slots and falls back on missing files" {
     provide {SoundHost} {
         assert audio_open(2,"audio.wav")==0 && audio_start(2,0)==0
         assert audio_open(0,"bad\0name")==0
@@ -46,6 +47,7 @@ priv extern service DropTest {
 }
 
 test "Mac drop view passes through clicks and consumes exactly one local Unicode path" {
+    if std.os.target() is .Windows {return}
     provide {DropTest,DropHost,SoundHost,FolderHost} {
         let pool=FolderHost.pool()
         defer FolderHost.drain(pool)

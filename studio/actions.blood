@@ -425,7 +425,7 @@ pub fn act(mut s:Studio,mut sh:ui.Window,mut m:Mouse,action:str,arg:u64,box:ui.R
             let path=if action=="folder" {"exports"} else {s.render_path.clone()}
             if std.sys.Fs.exists(path) ?? false {
                 let abs=std.sys.Fs.resolve(path) ?? path.clone()
-                let _=spawn_local("/usr/bin/open",[abs.clone()],".runtime/explorer.log")
+                let _=open_local(abs.clone(),false,".runtime/explorer.log")
             }
         }
         "undo"=>history(mut s,false)

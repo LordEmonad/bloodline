@@ -58,7 +58,9 @@ priv fn angle_sound_probe(rt:Runtime,j:Job,span:u64)
     needs {std.sys.Fs,std.sys.Process,std.sys.Stdio} fails {std.sys.IoError,std.json.Bad} {
     let stamp=std.sys.Fs.lstat(j.path)?
     if stamp.kind!=.File {fail std.sys.io(.Invalid,"Choose a regular camera file")}
-    let cmd=std.sys.command("/opt/homebrew/opt/ffmpeg-full/bin/ffprobe")
+    let cmd=std.sys.command(if std.os.target() is .Windows {std.path.join(rt.target,"win/bin/ffprobe.exe")}
+        else if std.sys.Fs.exists("${rt.target}/mac/bin")? {"${rt.target}/mac/bin/ffprobe"}
+        else {"/opt/homebrew/opt/ffmpeg-full/bin/ffprobe"})
     cmd.env=.Some(rt.env.clone())
     cmd.args=["-v","error","-protocol_whitelist","file","-select_streams","a:0",
         "-show_entries","stream=start_pts,duration_ts,time_base","-of","json",j.path.clone()]

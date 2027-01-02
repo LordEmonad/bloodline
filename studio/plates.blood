@@ -71,7 +71,7 @@ priv fn plate_action(mut s:Studio,action:str,arg:u64) needs {std.sys.Fs,std.sys.
         return
     }
     if action=="plate-folder" && s.plate.ready!="" {
-        let _=spawn_local("/usr/bin/open",[s.plate.ready.clone()],".runtime/plate-open.log")
+        let _=open_local(s.plate.ready.clone(),false,".runtime/plate-open.log")
         return
     }
     if action=="plate-mode" && arg<4 {s.plate.mode=arg}

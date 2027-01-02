@@ -128,9 +128,14 @@ priv fn build_tools()
     binary(".engine", "tools.catalog.main", "tool-catalog")?
     binary(".engine", "bloodshot.track_points.main", "track_points")?
     binary(".engine", "bloodshot.measure_cli.main", "measure")?
+    build_varispeed(".engine")?
+}
+
+priv fn build_varispeed(root:str)
+    needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Problem, std.sys.IoError } {
     let target = "${local_build()?}/.engine/project_varispeed.exe"
     let cmd = std.sys.command(setting(read("$HOST/env.ps1")?, "CC")?)
-    cmd.cwd = std.sys.Fs.resolve(".engine")?
+    cmd.cwd = std.sys.Fs.resolve(root)?
     cmd.env = .Some(compiler_env(true)?)
     cmd.args = ["-std=c23", "-Wall", "-Wextra", "-Werror", "-O3", "scripts/project/varispeed.c",
                 "--rtlib=compiler-rt", "-o", target.clone()]
@@ -154,6 +159,7 @@ priv fn seed_examples() needs { std.sys.Fs } fails { Problem, std.sys.IoError } 
 priv fn build_editor()
     needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, ResourceHost } fails { Problem, std.sys.IoError } {
     stage_studio()?
+    pin(".native-engine",NATIVE_LIBRARY)?
     dir("dist")?
     dir("assets")?
     dir("projects")?
@@ -171,7 +177,9 @@ priv fn build_editor()
         log(in_folder(".", index, ["--index"])?)
         log(in_folder(".", index, ["--check"])?)
     }
-    publish_editor(link_binary("studio", "studio.main", "Bloodline")?, "Bloodline.exe")?
+    let editor = link_binary("studio", "studio.main", "Bloodline")?
+    if file(ICON_PATH) { publish_editor(editor, "Bloodline.exe")? }
+    else { publish(editor, "Bloodline.exe")? }
 }
 
 priv fn run_tests()

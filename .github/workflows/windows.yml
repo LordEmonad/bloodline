@@ -1,0 +1,142 @@
+name: Windows Studio preview
+
+on:
+  push:
+    branches: [codex/desktop-install]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    if: github.event_name != 'push'
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Blood 0.0.23
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tools/blood | Out-Null
+          curl.exe -q -fsSL --retry 3 --proto '=https' --proto-redir '=https' https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-windows-x86_64.zip -o .tools/blood.zip
+          if ($LASTEXITCODE -or (Get-FileHash .tools/blood.zip).Hash -ne '5db3eb5c56217271f373b0000e5e6f8943a2eb22bf043af9d9da8aa95a2869dc') { throw 'Compiler download failed verification' }
+          tar.exe -xmf .tools/blood.zip -C .tools/blood
+          if ($LASTEXITCODE) { throw 'Extraction failed' }
+          "$pwd\.tools\blood\bin" >> $env:GITHUB_PATH
+          "BLOOD_BIN=$pwd\.tools\blood\bin\blood.exe" >> $env:GITHUB_ENV
+          "BLOOD_CC=$((Get-Command clang.exe).Source)" >> $env:GITHUB_ENV
+          "BLOOD_CACHE_DIR=$env:RUNNER_TEMP\blood-cache" >> $env:GITHUB_ENV
+      - name: Build the pinned renderer and exercise Studio
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if not defined VCToolsInstallDir exit /b 1
+          pushd setup
+          blood build setup.main --release -o ..\.tools\setup.exe || exit /b 1
+          popd
+          .tools\setup.exe fetch || exit /b 1
+          .tools\setup.exe preview || exit /b 1
+          Bloodline.exe --version || exit /b 1
+          for %%p in (project project_render project_varispeed) do if not exist ".engine\target\%%p.exe" exit /b 1
+          for %%p in (sheet qa) do if not exist ".native-engine\target\%%p.exe" exit /b 1
+          copy /y native\FirstLight\film.blood .runtime\101.source >nul || exit /b 1
+          dist\native.exe 101 FirstLight build cpu || exit /b 1
+          copy /y native\FirstLight\film.blood .runtime\102.source >nul || exit /b 1
+          dist\native.exe 102 FirstLight render cpu @range=0-2 @delivery=1920x1080@60 || exit /b 1
+          .engine\target\win\bin\ffmpeg.exe -nostdin -v error -xerror -i exports\102-native.mp4 -map 0:v -f null - || exit /b 1
+          copy /y native\FirstLight\film.blood .runtime\103.source >nul || exit /b 1
+          dist\native.exe 103 FirstLight review cpu @frames=0,1,2,3 @delivery=1280x720@24 || exit /b 1
+          if not exist "exports\103-review\motion.json" exit /b 1
+          copy /y native\ExposureStudy\film.blood .runtime\104.source >nul || exit /b 1
+          dist\native.exe 104 ExposureStudy build cpu || exit /b 1
+          copy /y native\ExposureStudy\film.blood .runtime\105.source >nul || exit /b 1
+          dist\native.exe 105 ExposureStudy still cpu @frame=4 || exit /b 1
+          if not exist "exports\105-native\f4.png" exit /b 1
+          .tools\setup.exe preview-zip || exit /b 1
+          Bloodline.exe --screenshot empty "%RUNNER_TEMP%\editor.png" || exit /b 1
+          pushd .engine
+          set "PATH=%CD%\target\win\bin;%PATH%"
+          set "BLOODSHOT_NATIVE_ROOT=%CD%"
+          set "BLOODSHOT_TRACE=cpu"
+          target\bloodline.exe --size 320x180 --still "%RUNNER_TEMP%\frame.png" --at f0 || exit /b 1
+          popd
+          if not exist "%RUNNER_TEMP%\editor.png" exit /b 1
+          if not exist "%RUNNER_TEMP%\frame.png" exit /b 1
+      - name: Test project packages
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if not defined VCToolsInstallDir exit /b 1
+          for %%p in (library setup worker mediakit studio) do (
+            pushd %%p
+            blood test --release --engine native -k "%%p." || exit /b 1
+            popd
+          )
+          git diff --exit-code
+  desktop:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/desktop-install'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Verify public installer
+        shell: pwsh
+        run: |
+          curl.exe -q -fsSL --retry 3 --proto '=https' --proto-redir '=https' -o Bloodline-Setup.exe 'https://github.com/LordEmonad/bloodline/releases/download/windows-0.9.4-preview.1/Bloodline-Setup.exe'
+          if ($LASTEXITCODE -or (Get-FileHash Bloodline-Setup.exe).Hash -ne '30f4fc7acb4e06edd395fac7da8621dc2127f7b751bb77428e3a3b553e46585e') {throw 'Downloaded installer differs'}
+      - name: Install twice and check local data, shortcuts, real UI, renderer and library
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir="$env:LOCALAPPDATA\Programs\Bloodline"
+          $setup="$pwd\Bloodline-Setup.exe"
+          $app="$dir\Bloodline.exe"
+          $log="$env:RUNNER_TEMP\bloodline-install.log"
+          if (Test-Path $dir) {throw 'Expected clean account'}
+          function Install-DesktopPreview {
+            $install = Start-Process -FilePath $setup -WindowStyle Hidden -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /LOG=`"$log`"" -Wait -PassThru
+            if ($install.ExitCode) {
+              Get-Content $log -Tail 35 | ForEach-Object { $_ -replace 'https?://\S+','[download]' }
+              throw "Setup $($install.ExitCode)"
+            }
+            if (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Bloodline.lnk")) {throw 'Missing Start entry'}
+            if (!(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bloodline.lnk")) {throw 'Missing desktop shortcut'}
+            if (Test-Path "$dir\START.md") {throw 'Private instructions included'}
+            Invoke-Item -LiteralPath $app
+            Start-Sleep 12
+            $p=Get-Process -Name Bloodline | Where-Object Path -eq $app
+            if (!$p -or !$p.MainWindowHandle -or !$p.Responding) {throw 'Studio window'}
+            if (!$p.CloseMainWindow() -or !$p.WaitForExit(20000)) {throw 'Close Studio'}
+            Start-Sleep 5
+          }
+          Install-DesktopPreview
+          Push-Location $dir
+          & .\dist\library.exe --check
+          if ($LASTEXITCODE) {throw 'Library'}
+          Pop-Location
+          Push-Location "$dir\.engine"
+          $env:Path="$pwd\target\win\bin;$env:Path"
+          $env:BLOODSHOT_TRACE="cpu"
+          $env:BLOODSHOT_NATIVE_ROOT=$pwd
+          & .\target\bloodline.exe --size 320x180 --still "$env:RUNNER_TEMP\test.png" --at f0
+          if ($LASTEXITCODE) {throw 'Renderer'}
+          & .\target\win\bin\ffmpeg.exe -nostdin -v error -xerror -i "$env:RUNNER_TEMP\test.png" -f null -
+          if ($LASTEXITCODE) {throw 'Decoder'}
+          Pop-Location
+          $sample="$dir\projects\Into the Quiet\project.blood"
+          if (!(Test-Path $sample)) {throw 'Missing demo'}
+          Add-Content $sample '// user marker'
+          $files=@("$dir\exports\my-film.test","$dir\projects\user.test","$dir\.runtime\preference.test")
+          foreach ($f in $files) {Set-Content $f keep}
+          Install-DesktopPreview
+          if (!(Select-String 'user marker' $sample)) {throw 'Sample edit lost'}
+          foreach ($f in $files) {if ((Get-Content $f) -ne 'keep') {throw 'User data changed'}}

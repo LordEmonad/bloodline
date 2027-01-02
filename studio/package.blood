@@ -3,6 +3,12 @@ Package {
     entry: "studio.main"
     ffi: .Some { value: Ffi {
         symbols: [
+            "mciSendStringW", "SetCurrentDirectoryW", "GetActiveWindow", "DwmSetWindowAttribute",
+            "MessageBoxW", "GetModuleHandleW", "LoadImageW", "SendMessageW",
+            "GetClassNameW", "GetWindowThreadProcessId", "GetCurrentThreadId",
+            "SetWindowSubclass", "GetWindowSubclass", "RemoveWindowSubclass", "DefSubclassProc",
+            "DragAcceptFiles", "DragQueryFileW", "DragFinish", "bloodline_drop_proc",
+            "GetCurrentProcess", "K32GetProcessMemoryInfo", "GlobalMemoryStatusEx", "GetSystemPowerStatus", "GetDiskFreeSpaceExW", "GetActiveProcessorCount", "GetTickCount64",
             "AVAudioPlayer",
             "CFRelease",
             "IOObjectRelease",
@@ -118,6 +124,7 @@ Package {
             "unsignedLongLongValue",
             "windows"
         ]
+        windows: Link { libs: ["winmm", "kernel32", "user32", "dwmapi", "shell32", "comctl32"] }
         macos: Link { frameworks: ["AppKit","AVFoundation","IOKit"] }
     } }
     deps: [

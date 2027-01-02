@@ -1,0 +1,22 @@
+namespace setup
+
+// Only publish source units used by the offline editor. The active network
+// process is a separate executable with a separate capability set.
+priv fn editor_units(src:str,dest:str,names:Vec<str>) needs {std.sys.Fs} fails {Problem,std.sys.IoError} {
+    let base="studio/pkg/$dest"
+    dir(base)?
+    for name in names {
+        let data=read("$src/$name.blood")?
+        std.sys.Fs.write_atomic("$base/$name.blood",data)?
+    }
+}
+
+priv fn stage_editor_units() needs {std.sys.Fs} fails {Problem,std.sys.IoError} {
+    editor_units("dispatch","dispatch",["package","request","result","lease","snapshot","channel"])?
+    editor_units("nodecheck","nodecheck",["catalog"])?
+    editor_units("mac/shared/catalog","nodecheck",["admission","package"])?
+    editor_units("mac/link","link",["host","session"])?
+    let manifest=read("mac/link/package.blood")?
+    require(manifest.contains("entry: \"link.main\"") && !manifest.contains("c_sources"),"Unexpected offline link manifest")?
+    std.sys.Fs.write_atomic("studio/pkg/link/package.blood",manifest.replace("entry: \"link.main\"","caps: [.Clock]"))?
+}

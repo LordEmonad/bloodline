@@ -10,3 +10,10 @@ test "Finder accepts one absolute movie path and rejects code or device paths" {
         assert !dropped_movie(name)
     }
 }
+
+test "Explorer accepts drive-rooted local movies only on Windows" {
+    assert dropped_movie(r#"C:\My clips\travelling 旅行.mp4"#)==(std.os.target() is .Windows)
+    for path in [r#"C:\Users\CON.mov"#,r#"C:\a\..\b.mp4"#,r#"C:\video.mp4:alternate.mp4"#,r#"C:relative.mp4"#] {
+        assert !dropped_movie(path)
+    }
+}

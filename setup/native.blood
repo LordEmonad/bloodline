@@ -1,5 +1,7 @@
 namespace setup
 
+pub const FILM_FILE:str=if std.os.target() is .Windows {"film.exe"} else {"film"}
+
 /// Unlike a Studio project, a native film is a full program. Keep its
 /// package metadata, entry point and build flags under setup's control.
 /// Source validation catches mistakes. It does not establish trust in code.
@@ -48,14 +50,14 @@ priv fn native_folder(slug: str) -> str needs { std.sys.Fs } fails { Problem, st
     let have_binary = false
     for entry in std.sys.Fs.list(root)? {
         if entry.name == "film.blood" { have_source = true }
-        if std.text.eq_fold(entry.name, "film") {
-            require(entry.name == "film" && std.sys.Fs.lstat("$root/film")?.kind == .File,
-                "Refusing to replace an unexpected destination at $root/film")?
+        if std.text.eq_fold(entry.name, FILM_FILE) {
+            require(entry.name == FILM_FILE && std.sys.Fs.lstat("$root/$FILM_FILE")?.kind == .File,
+                "Refusing to replace an unexpected destination at $root/$FILM_FILE")?
             have_binary = true
         }
     }
     require(have_source, "Missing $root/film.blood")?
-    require(have_binary == std.sys.Fs.exists("$root/film")?, "Unexpected output alias at $root/film")?
+    require(have_binary == std.sys.Fs.exists("$root/$FILM_FILE")?, "Unexpected output alias at $root/$FILM_FILE")?
     move root
 }
 
@@ -93,7 +95,7 @@ priv fn finish_native(slug: str, source: str, executable: str)
     let bytes = std.sys.Fs.read(executable)?
     require(bytes.len() > 2 && bytes[0] == 'M' && bytes[1] == 'Z', "Invalid native film executable")?
     require(native_source(slug)? == source, "The source changed during compilation. Review it and build again.")?
-    std.sys.Fs.write_atomic("native/$slug/film", bytes)?
+    std.sys.Fs.write_atomic("native/$slug/$FILM_FILE", bytes)?
 }
 
 // Keep the diagnostic film and the trusted artist build on one host.
@@ -126,6 +128,11 @@ priv fn build_native(slug: str)
     needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Problem, std.sys.IoError } {
     log("Warning! Native films are unsandboxed programs. Only build code you have reviewed and trust.")
     let source = native_source(slug)?
+    if !file(TRACE_PATCH) {
+        native_preview_build(slug,source)?
+        log("Built native/$slug/$FILM_FILE. The film was not run.")
+        return
+    }
     let build = "${local_build()?}/native"
     dir(build)?
     let temp = std.r#test.TempDir.new_in(build, "film")?
@@ -137,6 +144,6 @@ priv fn build_native(slug: str)
     }
     let target = native_workspace(stage,source)?
     finish_native(slug, source, target)?
-    log("Built native/$slug/film. The film was not run.")
+    log("Built native/$slug/$FILM_FILE. The film was not run.")
     log("Before running a trusted build, load .engine/target/win/env.ps1 in PowerShell.")
 }

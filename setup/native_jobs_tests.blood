@@ -4,7 +4,7 @@ test "local comparison verifies the whole take then renders only the inclusive s
     let take=selection("render",["@range=30-32","@delivery=1920x1080@60","sweep=50"])?
     assert film_args("verify","",take)==["--fps","60","--size","1920x1080","--scale","1","--lint","--json","--set","sweep=50"]
     assert film_args("render","take.mp4",take)==["--fps","60","--size","1920x1080","--scale","1","--render",
-        "../take.mp4","--backend","avfoundation","--no-audio","--from","f30","--to","f33","--set","sweep=50"]
+        "../take.mp4","--backend",if std.os.target() is .Windows {"ffmpeg"} else {"avfoundation"},"--no-audio","--from","f30","--to","f33","--set","sweep=50"]
     for bad in ["0-240","3-2","-1-2","--set","12-012","0-90000","18446744073709551615-1"] {
         assert (try selection("render",["@delivery=1920x1080@60","@range=$bad"])).is_err()
     }
@@ -25,7 +25,7 @@ test "native job binds reviewed bytes and executable stat, including case and li
         std.sys.Fs.make_dir_all("native/Local_1")?
         std.sys.Fs.make_dir_all(".runtime")?
         std.sys.write_text("native/Local_1/film.blood",copy)?
-        std.sys.write_text("native/Local_1/film","placeholder")?
+        std.sys.write_text("native/Local_1/$FILM_FILE","placeholder")?
         assert !allowed("Local_1",copy)
         approve("Local_1",copy)?
         check_build("Local_1",copy)?
@@ -38,7 +38,7 @@ test "native job binds reviewed bytes and executable stat, including case and li
         assert stale.is_none()
         assert !allowed("Local_1","$copy\n")
         std.sys.write_text("native/Local_1/film.blood",copy)?
-        std.sys.write_text("native/Local_1/film","different file")?
+        std.sys.write_text("native/Local_1/$FILM_FILE","different file")?
         assert !allowed("Local_1",copy)
     }
 }
@@ -77,16 +77,26 @@ test "native job requires positive frame count, CLEAN and zero findings" {
 }
 
 test "native job excludes credentials and inherited trace overrides from child environment" {
-    provide {std.sys.Env.Test} {
+    provide {std.sys.Env.Test,std.sys.MemFs} {
         std.sys.Env.Test.set("BLOODSHOT_TRACE","forced")
         std.sys.Env.Test.set("OPENAI_API_KEY","mock-key")
         std.sys.Env.Test.set("PATH","host")
         let env = environment("engine","auto")
-        assert env.contains("PATH=host")
+        if std.os.target() is .Windows {
+            assert env.contains(r#"PATH=engine\..\.engine\target\win\bin;host"#)
+            assert env.contains("BLOODSHOT_NATIVE_ROOT=engine")
+        } else {assert env.contains("PATH=host")}
         assert env.contains("BLOODSHOT_ROOT=engine") && env.contains("BLOODSHOT_GPU_INFO=1")
         assert env.contains("BLOODSHOT_TRACE=auto")
         assert !env.contains("BLOODSHOT_TRACE=forced")
         assert !env.contains("OPENAI_API_KEY=mock-key")
+        if std.os.target() is .MacOs {
+            std.sys.Fs.make_dir_all(".engine/target/mac/bin")?
+            let packaged=environment("/test/.native-engine","auto")
+            assert packaged.contains("PATH=/test/.native-engine/../.engine/target/mac/bin:host")
+            assert !packaged.contains("OPENAI_API_KEY=mock-key")
+            assert !packaged.contains("BLOODSHOT_TRACE=forced")
+        }
     }
 }
 
@@ -157,7 +167,7 @@ test "native verification and media use identical discrete overrides and keep fr
     assert film_args("still","frame.png",selected) == ["--fps","24","--size","1280x720","--scale","1",
         "--still","../frame.png","--at","f53","--set","sweep=-32","--set","scene=Blue Sky"]
     assert film_args("render","movie.mp4",selection("render",selected.sets)?) == [
-        "--fps","24","--size","1280x720","--scale","1","--render","../movie.mp4","--backend","avfoundation",
+        "--fps","24","--size","1280x720","--scale","1","--render","../movie.mp4","--backend",if std.os.target() is .Windows {"ffmpeg"} else {"avfoundation"},
         "--set","sweep=-32","--set","scene=Blue Sky"]
     assert film_args("still","frame.png",Selection {}).contains("f0")
 }
@@ -237,7 +247,7 @@ test "native delivery keeps lint, export and output inspection on the same take"
     assert film_args("verify","",take)==["--fps","60","--size","1920x1080","--scale","1","--lint","--json",
         "--set","glow=2.0","--set","sweep=-22"]
     assert film_args("render","take.mp4",take)==["--fps","60","--size","1920x1080","--scale","1",
-        "--render","../take.mp4","--backend","avfoundation","--set","glow=2.0","--set","sweep=-22"]
+        "--render","../take.mp4","--backend",if std.os.target() is .Windows {"ffmpeg"} else {"avfoundation"},"--set","glow=2.0","--set","sweep=-22"]
     assert movie_fields(take.delivery ?? MovieFormat {},240)=="1920,1080,60/1,240"
     assert movie_fields(MovieFormat {},96)=="1280,720,24/1,96"
     for spec in ["16x16@1","1080x1920@25","3840x2160@60","7680x4320@240"] {

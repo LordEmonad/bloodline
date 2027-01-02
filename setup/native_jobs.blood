@@ -1,5 +1,7 @@
 namespace setup.native_jobs
 
+priv const FILM_FILE:str=setup.FILM_FILE
+
 // Only run on the user's explicit command after reviewing this local source.
 // Native films are programs. These checks prevent stale jobs, not hostile code.
 priv const SOURCE_LIMIT: u64 = 2097152
@@ -42,7 +44,7 @@ priv fn discard(path: str) needs { std.sys.Fs } {
 }
 
 priv fn stamp(slug: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, Rejected } {
-    let info = std.sys.Fs.lstat("native/$slug/film")?
+    let info = std.sys.Fs.lstat("native/$slug/$FILM_FILE")?
     expect(info.kind == .File && info.len > 0, "A local compiled film is required.")?
     "${info.len} ${info.modified.ns} ${info.inode}"
 }
@@ -72,9 +74,12 @@ priv fn check_build(slug: str, copy: str)
         "Source or executable changed. Review the film and build it again.")?
 }
 
-priv fn environment(cwd: str, mode: str) -> Vec<str> needs { std.sys.Env } {
+priv fn environment(cwd: str, mode: str) -> Vec<str> needs { std.sys.Env, std.sys.Fs } {
     let path = std.sys.Env.var("PATH") ?? ""
-    let env: Vec<str> = ["PATH=$path", "NO_COLOR=1"]
+    let search=if std.os.target() is .Windows {"$cwd\\..\\.engine\\target\\win\\bin;$path"}
+        else if folder(".engine/target/mac/bin") {"$cwd/../.engine/target/mac/bin:$path"}
+        else {path.clone()}
+    let env: Vec<str> = ["PATH=$search", "NO_COLOR=1"]
     for key in ["HOME","TMPDIR","LANG","SystemRoot","WINDIR","TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA",
                 "ProgramData","ProgramFiles","ProgramFiles(x86)","COMSPEC","PATHEXT",
                 "NUMBER_OF_PROCESSORS","PROCESSOR_ARCHITECTURE"] {
@@ -87,6 +92,7 @@ priv fn environment(cwd: str, mode: str) -> Vec<str> needs { std.sys.Env } {
             if !path.is_empty() {env.push("BLOODSHOT_PLATE_RUNTIME_DIR=$path")}
         }
         env.push("BLOODSHOT_ROOT=$cwd")
+        if std.os.target() is .Windows {env.push("BLOODSHOT_NATIVE_ROOT=$cwd")}
         env.push("BLOODSHOT_TRACE=$mode")
         env.push("BLOODSHOT_GPU_INFO=1")
     }
@@ -334,7 +340,7 @@ priv fn film_args(op: str, output: str, selected: Selection) -> Vec<str> {
         args.push("--render")
         args.push("../$output")
         args.push("--backend")
-        args.push("avfoundation")
+        args.push(if std.os.target() is .Windows {"ffmpeg"} else {"avfoundation"})
         if selected.span is .Some(span) {
             args.append_move(["--no-audio","--from","f${span.first}","--to","f${span.last+1}"])
         }
@@ -349,7 +355,7 @@ priv fn film_args(op: str, output: str, selected: Selection) -> Vec<str> {
 priv fn film(slug: str, source: str, mode: str, cwd: str, op: str, output: str, selected: Selection) -> str
     needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env }
     fails { std.sys.IoError, Rejected } {
-    let cmd = std.sys.command(std.sys.Fs.resolve("native/$slug/film")?)
+    let cmd = std.sys.command(std.sys.Fs.resolve("native/$slug/$FILM_FILE")?)
     cmd.args = film_args(op,output,selected)
     expect(!cmd.args.is_empty(), "Missing native film options.")?
     cmd.cwd = cwd.clone()
@@ -363,12 +369,19 @@ priv fn movie_fields(fmt:MovieFormat,frames:u64) -> str {
     "${fmt.width},${fmt.height},${fmt.fps}/1,$frames"
 }
 
+priv fn probe_tool() -> str needs {std.sys.Fs} fails {std.sys.IoError,Rejected} {
+    let bin = if std.os.target() is .Windows {std.sys.Fs.resolve(".engine/target/win/bin/ffprobe.exe")?}
+        else if std.sys.Fs.exists(".engine/target/mac/bin")? {std.sys.Fs.resolve(".engine/target/mac/bin/ffprobe")?}
+        else {"/opt/homebrew/opt/ffmpeg-full/bin/ffprobe"}
+    expect(regular(bin), "Missing ffprobe.")?
+    move bin
+}
+
 priv fn probe(cwd: str, output: str, movie: bool, frames: u64, fmt:MovieFormat=MovieFormat {})
     needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env }
     fails { std.sys.IoError, Rejected } {
     expect(regular(output), "Bloodshot did not produce $output.")?
-    let bin = "/opt/homebrew/opt/ffmpeg-full/bin/ffprobe"
-    expect(regular(bin), "Missing Homebrew ffprobe.")?
+    let bin = probe_tool()?
     let cmd = std.sys.command(bin)
     let plate = output.ends_with(".exr")
     let fields = if movie {"stream=width,height,r_frame_rate,nb_frames"}
@@ -441,6 +454,12 @@ priv fn job(id: str, slug: str, op: str, mode: str, edits: [str]) -> str
             expect(std.sys.Fs.lstat(key)?.kind == .File, "Unexpected native build receipt.")?
             std.sys.Fs.remove(key)?
         }
+        if std.os.target() is .Windows {
+            expect(mode!="metal-ties","MetalRT geometry requires the Mac host.")?
+            setup.native_preview(slug,copy)?
+            approve(slug,copy)?
+            return "Built native/$slug/$FILM_FILE without running the film."
+        }
         // Build just the reviewed source in a private clone, never the installed engine.
         let temp = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".runtime")?,"film")?
         defer std.r#test.TempDir.close_quiet(move temp)
@@ -460,7 +479,7 @@ priv fn job(id: str, slug: str, op: str, mode: str, edits: [str]) -> str
         cmd.timeout_ns = 1_800_000_000_000
         let _ = run(cmd,"Build $slug")?
         unchanged(slug,copy)?
-        std.sys.Fs.rename("$stage/film","native/$slug/film")?
+        std.sys.Fs.rename("$stage/film","native/$slug/$FILM_FILE")?
         approve(slug,copy)?
         if mode=="metal-ties" {return "Built native/$slug/film with experimental MetalRT tie handling. Film has not run."}
         return "Built native/$slug/film without running the film."

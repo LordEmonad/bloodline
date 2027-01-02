@@ -1,0 +1,29 @@
+namespace studio
+
+test "Studio Windows playback rounds once and rejects invalid positions" {
+    assert wave_micros(44100,44100)==1000000
+    assert wave_micros(1,48000)==21
+    assert wave_micros(0,0)==-1
+    assert wave_micros(4294967296,48000)==-1
+    assert wave_name(0)!=wave_name(1)
+    assert wave_safe("C:\\My project\\音.wav")
+    assert !wave_safe("broken\" alias other")
+    assert !wave_safe("cut\0path")
+}
+
+test "Studio Windows executable paths follow the active host" {
+    for path in [ACTIVE_WORKER,ACTIVE_FILM,DIRECTOR_TOOL,MEDIA_TOOL,NATIVE_TOOL,BLOOD_TOOL] {
+        assert path.ends_with(".exe")==(std.os.target() is .Windows)
+    }
+}
+
+test "Studio Windows reports available physical memory and cores" {
+    if std.os.target() is .Windows {
+        provide {FolderHost} {
+            let load=win_sample()
+            assert load.physical_mib>0 && load.threads>0
+            assert load.ram_mib<=load.physical_mib
+            assert load.gpu_percent==101 && load.cpu_percent==101
+        }
+    }
+}

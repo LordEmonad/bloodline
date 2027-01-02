@@ -44,11 +44,11 @@ priv fn review_fixture_studio() -> Studio needs {std.sys.Fs} fails {std.sys.IoEr
     std.sys.Fs.make_dir_all(".runtime")?
     std.sys.Fs.make_dir_all("native/FirstLight")?
     std.sys.Fs.write_atomic("native/FirstLight/film.blood","example")?
-    std.sys.Fs.write_atomic("native/FirstLight/film","test binary")?
+    std.sys.Fs.write_atomic("native/FirstLight/$FILM_FILE","test binary")?
     native_refresh(mut s)
     s.native.built=true
     s.native.trusted_source=s.native.source.clone()
-    s.native.trusted_binary=.Some(std.sys.Fs.lstat("native/FirstLight/film")?)
+    s.native.trusted_binary=.Some(std.sys.Fs.lstat("native/FirstLight/$FILM_FILE")?)
     s.native.request_slug="FirstLight"
     s.native.review_mode=s.trace_mode.clone()
     s.native.review_next=review_request_line(REVIEW_FIXTURE) ?? ReviewRequest {}

@@ -47,36 +47,57 @@ priv fn session_directory(id:u64) -> bool needs {std.sys.Fs} {
     dir.kind==.Dir
 }
 
+priv fn project_binary(tool:str) -> str {
+    if !(std.os.target() is .Windows) {return tool.clone()}
+    if tool=="project-mac" {"project.exe"} else {"$tool.exe"}
+}
+
+test "Project host uses the native executable" {
+    if std.os.target() is .Windows {
+        assert project_binary("project-mac")=="project.exe"
+        assert project_binary("project_render")=="project_render.exe"
+    } else {
+        assert project_binary("project-mac")=="project-mac"
+        assert project_binary("project-export-mac")=="project-export-mac"
+    }
+}
+
 priv fn runtime(id: u64) -> Runtime needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {
     if !session_directory(id) {
         fail std.sys.io(.Invalid,"Use a private, regular Media session directory")
     }
     let root = std.sys.Fs.resolve(".engine")?
     let target = std.path.join(root, "target")
-    let bin = "/opt/homebrew/opt/ffmpeg-full/bin"
+    let windows = std.os.target() is .Windows
+    let bin = if windows { std.path.join(target, "win/bin") }
+        else if std.sys.Fs.exists("$target/mac/bin")? {"$target/mac/bin"}
+        else { "/opt/homebrew/opt/ffmpeg-full/bin" }
     let dir = std.sys.Fs.resolve(".runtime/media-$id")?
+    let render = project_binary("project_render")
+    let speed = project_binary("project_varispeed")
     let env: Vec<str> = [
         "BLOODSHOT_NATIVE_ROOT=$root"
-        "BLOODSHOT_PROJECT_RENDER=$target/project_render"
-        "BLOODSHOT_PROJECT_VARISPEED=$target/project_varispeed"
+        "BLOODSHOT_PROJECT_RENDER=$target/$render"
+        "BLOODSHOT_PROJECT_VARISPEED=$target/$speed"
     ]
     let path = std.sys.Env.var("PATH") ?? ""
-    env.push("PATH=$bin:$path")
+    env.push(if windows { "PATH=$bin;$path" } else { "PATH=$bin:$path" })
     for key in ["HOME","TMPDIR","LANG","SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
                 "PROGRAMDATA", "ProgramFiles", "ProgramFiles(x86)", "COMSPEC", "PATHEXT",
                 "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"] {
         if std.sys.Env.var(key) is .Some(value) { env.push("$key=$value") }
     }
     for tool in ["project-mac", "project_render", "project_varispeed"] {
-        let path = std.path.join(target, "$tool")
+        let path = std.path.join(target, project_binary(tool))
         if !std.sys.Fs.exists(path)? { fail std.sys.io(.NotFound, "Missing $path. Run setup tools first.") }
     }
-    let review = review_ready(target)
+    // The optional private review binary and its codec pins are a different build.
+    let review = !bin.ends_with("/mac/bin") && review_ready(target)
     Runtime { review, root: move root, target: move target, env: move env, dir: move dir, id }
 }
 
 priv fn command(rt: Runtime, tool: str, move args: Vec<str>) -> std.sys.Command {
-    let cmd = std.sys.command(std.path.join(rt.target, "$tool"))
+    let cmd = std.sys.command(std.path.join(rt.target, project_binary(tool)))
     cmd.cwd = rt.root.clone()
     cmd.env = .Some(rt.env.clone())
     cmd.args = move args

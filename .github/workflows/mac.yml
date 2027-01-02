@@ -1,5 +1,9 @@
 name: Mac source alpha
 on: [push, pull_request, workflow_dispatch]
+# A push to an open PR and its pull_request event test the same branch.
+concurrency:
+  group: mac-source-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -25,6 +29,39 @@ jobs:
           fi
           xcodebuild -version
           test "$(plutil -extract Version raw -o - "$SDKROOT/SDKSettings.json")" = 26.5
+          printf 'Renderer SDK %s\n' "$SDKROOT"
+          /usr/bin/clang --version
+          xcrun --find clang
+          # Match the code generator used by the signed-off renderer. Use only
+          # verified Homebrew arm64_sequoia bottle members in this build.
+          # Never relink or re-sign the renderer. No system install is needed.
+          llvm_dir="$PWD/.tools/llvm-19.1.5"
+          mkdir -p "$llvm_dir"
+          stage_library() {
+            local formula="$1" digest="$2" member="$3" name="$4" token archive
+            archive="$RUNNER_TEMP/$formula.bottle.tar.gz"
+            token=$(curl -q -fsS --retry 3 "https://ghcr.io/token?service=ghcr.io&scope=repository:homebrew/core/$formula:pull" | jq -er .token)
+            curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 3 -H "Authorization: Bearer $token" \
+              "https://ghcr.io/v2/homebrew/core/$formula/blobs/sha256:$digest" -o "$archive"
+            printf '%s  %s\n' "$digest" "$archive" | shasum -a 256 -c -
+            tar -xOzf "$archive" "$member" > "$llvm_dir/$name"
+            install_name_tool -id "@loader_path/$name" "$llvm_dir/$name"
+          }
+          stage_library z3 4be29dafaf9f041f46684866c182efd08970bd8600f6bbe43e771ca1fb6b1c87 \
+            z3/4.13.3/lib/libz3.4.13.3.0.dylib libz3.4.13.dylib
+          stage_library zstd 487f35700f563b07036cfd429e4e7a4e37f13e22578e688cbfee2fa9484aaf9d \
+            zstd/1.5.6/lib/libzstd.1.5.6.dylib libzstd.1.dylib
+          stage_library llvm 8922c8ee7cb8ad40950327aadbbe0f73c72f91b1690002b8d8d349019d73bef3 \
+            llvm/19.1.5/lib/libLLVM.dylib libLLVM.dylib
+          install_name_tool \
+            -change '@@HOMEBREW_PREFIX@@/opt/z3/lib/libz3.4.13.dylib' '@loader_path/libz3.4.13.dylib' \
+            -change '@@HOMEBREW_PREFIX@@/opt/zstd/lib/libzstd.1.dylib' '@loader_path/libzstd.1.dylib' \
+            "$llvm_dir/libLLVM.dylib"
+          for lib in "$llvm_dir"/*.dylib; do
+            codesign --force --sign - "$lib"
+            codesign --verify --strict "$lib"
+          done
+          otool -L "$llvm_dir/libLLVM.dylib"
           mkdir -p .tools/blood/bin
           curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 3 -o .tools/compiler.tar.gz https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-macos-arm64.tar.gz
           printf '%s\n' 'f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355  .tools/compiler.tar.gz' | /usr/bin/shasum -a 256 -c -
@@ -38,12 +75,41 @@ jobs:
             if [ -f "$host" ]; then
               shasum -a 256 "$host"
               xcrun vtool -show-build "$host"
+              stat -f '%z bytes' "$host"
+              xcrun dwarfdump --uuid "$host"
+              xcodebuild -version
+              xcrun --sdk macosx --show-sdk-path
+              "$BLOOD_BIN" --version
             fi
             exit 1
           }
+          shasum -a 256 .engine/target/bloodline
           ./mac/manage-tools build
           ./mac/manage-tools check
+      - name: Diagnose the Mac editor independently if the renderer was rejected
+        if: failure()
+        working-directory: ci.noindex/Bloodline
+        run: |
+          set -eu
+          # Never install or invoke a rejected renderer. Only use the pinned
+          # compiler and source packages already staged by prepare. The failed
+          # release step above remains a required failure for this job.
+          test -f .engine/target/bloodline.next/bloodline || exit 0
+          test -f studio/pkg/ui/package.blood
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          export SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
+          if [ ! -d "$SDKROOT" ]; then
+            export SDKROOT=/Applications/Xcode_26.5.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk
+          fi
+          export BLOOD_BIN="$PWD/.tools/blood/bin/blood"
+          export BLOOD_STD_STORE="$PWD/.tools/blood/bin/std-store"
+          ./mac/manage-tools deps
+          (cd studio && "$BLOOD_BIN" build studio.main --release -o "$RUNNER_TEMP/Bloodline")
+          for package in studio setup mediakit worker library; do
+            (cd "$package" && "$BLOOD_BIN" test --release --engine native -k "$package.")
+          done
       - name: Audit tracked source and verify generated files are ignored
+        if: ${{ !cancelled() }}
         working-directory: ci.noindex/Bloodline
         run: |
           mkdir "$RUNNER_TEMP/source"

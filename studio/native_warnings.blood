@@ -8,7 +8,7 @@ priv fn native_open_guide(n:NativeView,coverage:bool=false) -> bool needs {std.s
     let .Ok(info)=try std.sys.Fs.lstat(path) else {return false}
     if info.kind!=.File {return false}
     let .Ok(doc)=try std.sys.Fs.resolve(path) else {return false}
-    spawn_local("/usr/bin/open",["-t",doc.clone()],".runtime/native-editor.log")
+    open_local(doc.clone(),true,".runtime/native-editor.log")
 }
 
 priv fn native_limit_action(mut s:Studio,action:str) needs {std.sys.Fs,std.sys.Process} {

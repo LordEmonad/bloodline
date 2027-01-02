@@ -134,3 +134,17 @@ priv fn denied_rewrite(raw:str,path:str,intent:PathIntent,folder:str) -> bool ne
     let ok:Option<str>=try portable_rewrite(raw,path,intent,folder)
     ok.is_none()
 }
+
+test "Windows saves local media relative to the cut and retains foreign volumes" {
+    if std.os.target() is .Windows {
+        let cut=r#"D:\Projects\My Cut\edit.json"#
+        let file=r#"D:\Projects\My Cut\Media\shot.mp4"#
+        let base=std.path.parent_in(link_flavor(cut),cut) ?? ""
+        assert base==r#"D:\Projects\My Cut"#
+        let local=std.path.relative_in(link_flavor(base),base,file).replace("\\","/")
+        assert local=="Media/shot.mp4"
+        assert join_link(base,local)==file
+        let outside=std.path.relative_in(link_flavor(base),base,r#"C:\Files\shot.mp4"#)
+        assert !disk_link("/$outside")
+    }
+}

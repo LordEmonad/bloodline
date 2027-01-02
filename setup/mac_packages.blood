@@ -10,9 +10,13 @@ priv fn mac_packages() needs {std.sys.Fs,std.sys.Stdio} fails {Problem,std.sys.I
         dir("$root/target")?
     }
     stage_film()?
+    project_paths(".engine")?
+}
+
+priv fn project_paths(root:str) needs {std.sys.Fs} fails {Problem,std.sys.IoError} {
     // Media stores multiple working revisions in different directories.
     // Keep absolute asset references when the project host saves them.
-    let target=".engine/src/project/doc/save.blood"
+    let target="$root/src/project/doc/save.blood"
     let data=read(target)?
     let before="priv fn proj_portable(path: str, out: str) -> str { proj_sv_relpath(path, proj_sv_parent(out)) }"
     let after="priv fn proj_portable(path: str, out: str) -> str { path.clone() }"

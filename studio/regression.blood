@@ -416,7 +416,7 @@ priv fn exercise(mut s: studio.Studio, mut sh: ui.Window, mut m: studio.Mouse)
     }
     let elapsed=studio.now_ms()-start
     require(s.frame==59 && !s.playing && seen>1 && elapsed<6000,"Playback stalled")?
-    std.sys.Stdio.eprintln("Mac audio clock · $audio_samples samples · worst playhead difference $worst frames")
+    std.sys.Stdio.eprintln("Playback audio clock · $audio_samples samples · worst playhead difference $worst frames")
     require(audio_samples>0 && worst<=1,"Audio clock unavailable or out of sync")?
     std.sys.Stdio.eprintln("Playback measurement · $seen of 60 distinct frames · $paints draws · $elapsed ms")
     s.looped=true
@@ -688,8 +688,8 @@ pub fn main() -> u8 {
             std.sys.Stdio.eprintln("Use a fresh temporary staging folder. See docs/regression.md.")
             return 2
         }
-        if !(std.sys.Fs.exists("dist/worker") ?? false)
-            || !(std.sys.Fs.exists(".engine/target/bloodline") ?? false) {
+        if !(std.sys.Fs.exists(studio.ACTIVE_WORKER) ?? false)
+            || !(std.sys.Fs.exists(studio.ACTIVE_FILM) ?? false) {
             std.sys.Stdio.eprintln("Missing staged worker or film")
             return 2
         }
