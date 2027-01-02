@@ -21,7 +21,13 @@ The Blender adapter requires a separately installed Baku runtime. Use only trust
 
 ## Renderer toolchain
 
-Bloodline verifies the full Bloodshot executable before using it. The Mach-O build metadata includes the linker and SDK versions. For the current pin, use Xcode 26.3 (17C529, linker 1230.1) with the macOS 26.5 SDK. Both can be selected for the build shell without changing system settings.
+Bloodline verifies the full Bloodshot executable before using it. The Mach-O build metadata includes the linker and SDK versions. For the current pin, use Xcode 26.3 (17C529, linker 1230.1) with the macOS 26.5 SDK. The SDK and Xcode can be selected for the build shell without changing system settings.
+
+Blood 0.0.23 also needs **libLLVM 19.1.5** for the renderer. Its Apple Clang fallback produces a different executable even with the same SDK and linker. The manager requests the libLLVM release backend and targets Apple M1 for this one executable. The regular compiler discovery works when the matching Homebrew library is installed.
+
+For a clean build, use the `stage_library` block in [the Mac workflow](../.github/workflows/mac.yml) from the repository root in a fresh build checkout. Use Bash with `set -euo pipefail`, jq, and a private temporary directory in `RUNNER_TEMP`. The workflow verifies three Homebrew arm64 Sequoia bottles, extracts only the compiler libraries, and adjusts their local references under `.tools/llvm-19.1.5`. These build dependencies are separate from the shipped editor. Homebrew formula revisions are [LLVM](https://github.com/Homebrew/homebrew-core/blob/53b20ed1138c465a8b48dbaaa4e61bcf0771b1a9/Formula/l/llvm.rb), [Z3](https://github.com/Homebrew/homebrew-core/blob/ba61ce3655e695e6f997742075672c243800ae5c/Formula/z/z3.rb) and [Zstandard](https://github.com/Homebrew/homebrew-core/blob/4a15025f0c6bc3967496785282c8de0b03febd68/Formula/z/zstd.rb).
+
+The approved binary is 5,355,494 bytes. Its SHA-256 remains `9faefe198757bbd8e0ffdda0791007f80a39c83c05e2df13725a5599d29a8e6b`. A different digest stops preparation before installation. Keep the rejected build separate and investigate the compiler backend before changing any pin.
 
 If Xcode 26.3 is installed as `/Applications/Xcode.app` and you have the 26.5 command line tools SDK, run the following in the shell you will use for the [build](../README.md#build-from-a-fresh-checkout). Adjust the paths for your installation.
 

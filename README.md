@@ -108,7 +108,7 @@ The supported path is local editing, preview, project recovery, Native Film and 
 
 ## Build from a fresh checkout
 
-Use an Apple silicon Mac with Xcode and the command line tools, Git and Homebrew. Development verification used macOS 26.5.2, Xcode 26.3 (17C529), the macOS 26.5 SDK and FFmpeg 9. The renderer checksum depends on the linker and SDK versions. [Check your toolchain](docs/mac-tools.md#renderer-toolchain) before building. Install `brew install ffmpeg-full` if needed. Several media tools use `/opt/homebrew/opt/ffmpeg-full/bin` directly. Allow several GB for tools, compiler caches and exports.
+Use an Apple silicon Mac with Xcode and the command line tools, Git and Homebrew. Development verification used macOS 26.5.2, Xcode 26.3 (17C529), the macOS 26.5 SDK and FFmpeg 9. The pinned renderer also requires the matching libLLVM 19.1.5 code generator, linker and SDK. [Check your toolchain](docs/mac-tools.md#renderer-toolchain) before building. Install `brew install ffmpeg-full` if needed. Several media tools use `/opt/homebrew/opt/ffmpeg-full/bin` directly. Allow several GB for tools, compiler caches and exports.
 
 Clone into a new directory named **Bloodline** beneath a directory ending in **.noindex**. This keeps development bundles separate from installed apps.
 

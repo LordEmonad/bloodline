@@ -58,11 +58,15 @@ priv fn product(c:Context,dir:str,entry:str,name:str) needs {std.sys.Process,std
     let renderer=name==".engine/target/bloodline"
     let build_context=c.clone()
     if renderer {
-        // Blood 0.0.23 may discover a Homebrew libLLVM at run time.
-        // The reviewed host is built with Apple Clang, targeting Apple M1.
-        setting(mut build_context.env,"BLOOD_CC","/usr/bin/clang")
-        setting(mut build_context.env,"BLOOD_RELEASE_CC","clang")
+        // Blood 0.0.23 otherwise falls back to Clang when libLLVM is absent.
+        // This affects code generation even with the same linker and SDK.
+        setting(mut build_context.env,"BLOOD_RELEASE_CC","libllvm")
         setting(mut build_context.env,"BLOOD_CPU","apple-m1")
+        let llvm="${c.root}/.tools/llvm-19.1.5/libLLVM.dylib"
+        if !absent(llvm)? {
+            regular(llvm)?
+            setting(mut build_context.env,"BLOOD_LIBLLVM",llvm)
+        }
     }
     compiler(build_context,dir,["build",entry.clone(),"-o",tmp.clone()])?
     regular(tmp)?
