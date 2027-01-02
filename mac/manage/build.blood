@@ -55,9 +55,18 @@ priv fn product(c:Context,dir:str,entry:str,name:str) needs {std.sys.Process,std
     let leaf=dest[parent(dest).len()+1..dest.len()].clone()
     std.sys.Fs.create_dir_mode(stage,448)?
     let tmp="$stage/$leaf"
-    compiler(c,dir,["build",entry.clone(),"-o",tmp.clone()])?
+    let renderer=name==".engine/target/bloodline"
+    let build_context=c.clone()
+    if renderer {
+        // Blood 0.0.23 may discover a Homebrew libLLVM at run time.
+        // The reviewed host is built with Apple Clang, targeting Apple M1.
+        setting(mut build_context.env,"BLOOD_CC","/usr/bin/clang")
+        setting(mut build_context.env,"BLOOD_RELEASE_CC","clang")
+        setting(mut build_context.env,"BLOOD_CPU","apple-m1")
+    }
+    compiler(build_context,dir,["build",entry.clone(),"-o",tmp.clone()])?
     regular(tmp)?
-    if name==".engine/target/bloodline" {
+    if renderer {
         require(digest_file(tmp,134217728)?==HOST_SHA,"Bloodshot host pin")?
     }
     std.sys.Fs.rename(tmp,dest)?

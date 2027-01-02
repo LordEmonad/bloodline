@@ -29,6 +29,12 @@ jobs:
           fi
           xcodebuild -version
           test "$(plutil -extract Version raw -o - "$SDKROOT/SDKSettings.json")" = 26.5
+          printf 'Renderer SDK %s\n' "$SDKROOT"
+          /usr/bin/clang --version
+          xcrun --find clang
+          for dylib in /opt/homebrew/opt/llvm*/lib/libLLVM*.dylib; do
+            if [ -f "$dylib" ]; then printf 'Optional LLVM on image %s\n' "$dylib"; fi
+          done
           mkdir -p .tools/blood/bin
           curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 3 -o .tools/compiler.tar.gz https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-macos-arm64.tar.gz
           printf '%s\n' 'f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355  .tools/compiler.tar.gz' | /usr/bin/shasum -a 256 -c -
@@ -50,6 +56,7 @@ jobs:
             fi
             exit 1
           }
+          shasum -a 256 .engine/target/bloodline
           ./mac/manage-tools build
           ./mac/manage-tools check
       - name: Diagnose the Mac editor independently if the renderer was rejected
