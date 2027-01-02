@@ -86,14 +86,12 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read
     steps:
-      - name: Verify candidate installer from private release
+      - name: Verify public installer
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/LordEmonad/bloodline/releases/assets/986929228 -H 'Accept: application/octet-stream' > Bloodline-Setup.exe
+          curl.exe -q -fsSL --retry 3 --proto '=https' --proto-redir '=https' -o Bloodline-Setup.exe 'https://github.com/LordEmonad/bloodline/releases/download/windows-0.9.4-preview.1/Bloodline-Setup.exe'
           if ($LASTEXITCODE -or (Get-FileHash Bloodline-Setup.exe).Hash -ne '30f4fc7acb4e06edd395fac7da8621dc2127f7b751bb77428e3a3b553e46585e') {throw 'Downloaded installer differs'}
       - name: Install twice and check local data, shortcuts, real UI, renderer and library
         shell: pwsh
