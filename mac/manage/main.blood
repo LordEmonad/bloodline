@@ -55,7 +55,8 @@ priv fn context(root:str) -> Context needs {std.sys.Fs,std.sys.Env} fails {std.s
     let cache="$state/cache"
     for p in [home.clone(),"$state/tmp",cache.clone(),"$cache/blood","$cache/metal","$cache/clang","$home/.config"] {directory(p)?}
     let bin="$root/.tools/blood/bin"
-    let env:Vec<str>=["PATH=$bin:$SEARCH","BLOOD_BIN=$bin/blood","BLOOD_STD_STORE=$bin/std-store",
+    let search=if absent("$root/.engine/target/mac/bin")? {SEARCH} else {"$root/.engine/target/mac/bin:/usr/bin:/bin:/usr/sbin:/sbin"}
+    let env:Vec<str>=["PATH=$bin:$search","BLOOD_BIN=$bin/blood","BLOOD_STD_STORE=$bin/std-store",
         "BLOODSHOT_ROOT=$root/.engine","BL_SHARED_STATE=$state","HOME=$home","TMPDIR=$state/tmp/",
         "CFFIXED_USER_HOME=$home","XDG_CACHE_HOME=$cache","XDG_CONFIG_HOME=$home/.config",
         "BLOOD_CACHE_DIR=$cache/blood","BLOODSHOT_METAL_CACHE=$cache/metal","CLANG_MODULE_CACHE_PATH=$cache/clang"]
@@ -139,7 +140,7 @@ priv fn manage(c:Context,args:Vec<str>) needs {std.sys.Env,std.sys.Fs,std.sys.Pr
         return
     }
     if !args.is_empty() && args[0]=="assemble" {pilot_assemble(c,tail(args,1),false)?;return}
-    require(args.len()==1,"Expected fetch, prepare, deps, check-link, check, adapters, build, bundle, coordinator, render-pilot, rehearse, assemble, observe, audit or connect")?
+    require(args.len()==1,"Expected fetch, prepare, deps, check-link, check, adapters, build, bundle, standalone, coordinator, render-pilot, rehearse, assemble, observe, audit or connect")?
     match args[0] {
         "fetch"=>fetch(c)?
         "prepare"=>prepare(c)?
@@ -159,6 +160,7 @@ priv fn manage(c:Context,args:Vec<str>) needs {std.sys.Env,std.sys.Fs,std.sys.Pr
         }
         "build"=>build(c)?
         "bundle"=>bundle(c)?
+        "standalone"=>bundle(c,true)?
         "coordinator"=>coordinator(c)?
         "rehearse"=>pilot_assemble(c,[],true)?
         "render-pilot"=>pilot_render(c)?
@@ -169,6 +171,7 @@ priv fn manage(c:Context,args:Vec<str>) needs {std.sys.Env,std.sys.Fs,std.sys.Pr
 
 priv fn start() needs {std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock,std.sys.Stdio} fails {std.sys.IoError} {
     let exe=std.sys.Process.self_path()?
+    if exe.ends_with("/Contents/Helpers/prepare") {install_preview(parent(parent(exe)))?;return}
     let root=parent(parent(exe))
     if exe.ends_with("/mac/plate-range/render") {plate_cli(context(parent(root))?,std.os.args(),true)?;return}
     if exe=="$root/mac/blender-plate" {plate_cli(context(root)?,std.os.args(),false)?;return}

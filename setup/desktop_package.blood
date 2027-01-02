@@ -1,0 +1,94 @@
+/// Build from a private ZIP created by setup preview-zip in a clean
+/// source checkout. Only the runtime subset is embedded. Inno Setup checks
+/// and stages the pinned upstream FFmpeg archive during installation.
+namespace setup.desktop_package
+
+priv fn manifest() -> str {
+    r#"[Setup]
+AppId=Bloodline-Emonad-Desktop
+AppName=Bloodline
+AppVersion={#Build}
+AppPublisher=The Emonad Foundation
+AppPublisherURL=https://foundation.emonad.lol/bloodline/
+AppSupportURL=https://github.com/LordEmonad/bloodline
+DefaultDirName={localappdata}\Programs\Bloodline
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+DisableWelcomePage=yes
+DisableReadyPage=no
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.19041
+UninstallDisplayIcon={app}\Bloodline.exe
+OutputDir={#Output}
+OutputBaseFilename=Bloodline-Setup
+ArchiveExtraction=full
+Compression=lzma2/fast
+SolidCompression=yes
+WizardStyle=modern
+WizardSizePercent=105
+CloseApplications=yes
+RestartApplications=no
+[Messages]
+ReadyLabel1=Install Bloodline on this PC
+ReadyLabel2a=Setup will download and verify FFmpeg from the FFmpeg-Builds project on GitHub for local editing and export. Keep this PC online until setup finishes. Close Bloodline before updating.
+[Dirs]
+Name: "{app}\projects"; Flags: uninsneveruninstall
+Name: "{app}\exports"; Flags: uninsneveruninstall
+Name: "{app}\.runtime"; Flags: uninsneveruninstall
+[Files]
+Source: "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-25-12-42/ffmpeg-n8.1.4-49-gaa9f7a5289-win64-gpl-shared-8.1.zip"; DestDir: "{tmp}"; DestName: "FFmpeg.zip"; Flags: external ignoreversion download extractarchive recursesubdirs createallsubdirs; ExternalSize: 240544815; Hash: "a1bf83253cc0b667fc224fadab51fb42cfd075c643587a6b971b0bf67e05b224"
+Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "\.engine\target\win\bin\*,\projects\*,\exports\*,\.runtime\*,\START.md"; Flags: ignoreversion recursesubdirs
+Source: "{#Stage}\.engine\target\win\bin\wgpu_native.dll"; DestDir: "{app}\.engine\target\win\bin"; Flags: ignoreversion
+Source: "{#Stage}\vcruntime140.dll"; DestDir: "{app}\dist"; Flags: ignoreversion
+Source: "{#Stage}\vcruntime140.dll"; DestDir: "{app}\.engine\target"; Flags: ignoreversion
+Source: "{#Stage}\examples\Into the Quiet\project.blood"; DestDir: "{app}\projects\Into the Quiet"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "{tmp}\ffmpeg-n8.1.4-49-gaa9f7a5289-win64-gpl-shared-8.1\bin\*.dll"; DestDir: "{app}\.engine\target\win\bin"; ExternalSize: 206000000; Flags: external ignoreversion
+Source: "{tmp}\ffmpeg-n8.1.4-49-gaa9f7a5289-win64-gpl-shared-8.1\bin\ffmpeg.exe"; DestDir: "{app}\.engine\target\win\bin"; ExternalSize: 561152; Flags: external ignoreversion
+Source: "{tmp}\ffmpeg-n8.1.4-49-gaa9f7a5289-win64-gpl-shared-8.1\bin\ffprobe.exe"; DestDir: "{app}\.engine\target\win\bin"; ExternalSize: 268800; Flags: external ignoreversion
+[Icons]
+Name: "{userdesktop}\Bloodline"; Filename: "{app}\Bloodline.exe"; WorkingDir: "{app}"
+Name: "{userprograms}\Bloodline"; Filename: "{app}\Bloodline.exe"; WorkingDir: "{app}"
+[Run]
+Filename: "{app}\Bloodline.exe"; Description: "Launch Bloodline"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent"#
+}
+
+priv fn invoke(tool:str,args:Vec<str>) needs {std.sys.Process,std.sys.Stdio} fails {std.sys.IoError} {
+    let cmd=std.sys.command(tool)
+    cmd.args=args.clone()
+    let result=std.sys.Process.run_status(cmd)?
+    if !result.stderr.is_empty() {std.sys.Stdio.eprintln(result.stderr)}
+    if result.status!=(std.sys.Exit.Code {code:0u8}) {
+        std.sys.Stdio.eprintln(result.stdout)
+        fail std.sys.io(.Invalid,"Packaging failed with $tool")
+    }
+}
+
+pub fn main()->u8 fails {std.sys.IoError} {
+    provide {std.sys.Host} {
+        let args=std.os.args()
+        if args.len()!=4 {
+            std.sys.Stdio.eprintln("Pass ISCC.exe, preview ZIP, Microsoft x64 vcruntime140.dll and an empty output directory")
+            return 2
+        }
+        let out=std.sys.Fs.resolve(args[3])?
+        if !std.sys.Fs.list(out)?.is_empty() {fail std.sys.io(.Invalid,"Choose an empty output folder")}
+        let tmp=std.r#test.TempDir.new_in(out,"package")?
+        defer std.r#test.TempDir.close_quiet(move tmp)
+        let path=tmp.path()
+        let payload="$path/Bloodline"
+        invoke("tar.exe",["-xmf",std.sys.Fs.resolve(args[1])?,"-C",path.clone()])?
+        let runtime=std.sys.Fs.read(args[2])?
+        if std.enc.hex_32(std.crypto.sha256(runtime.view_of()))!="eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0" {
+            fail std.sys.io(.Invalid,"Expected Microsoft VC145 x64 runtime 14.52.37029")
+        }
+        std.sys.Fs.write("$payload/vcruntime140.dll",runtime)?
+        invoke("editbin.exe",["/NOLOGO","/SUBSYSTEM:WINDOWS","$payload/Bloodline.exe"])?
+        let file="$path/desktop.iss"
+        std.sys.write_text(file,manifest())?
+        invoke(args[0],["/Q","/DStage=$payload","/DOutput=$out","/DBuild=0.9.4.1",file.clone()])?
+        std.sys.Stdio.eprintln("Built $out/Bloodline-Setup.exe")
+        0
+    }
+}

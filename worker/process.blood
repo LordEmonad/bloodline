@@ -13,7 +13,9 @@ priv fn engine() -> Engine needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoE
     let cwd = std.path.join(root, ".engine")
     let target = std.path.join(cwd, "target")
     let windows = std.os.target() is .Windows
-    let bin = if windows { std.path.join(target, "win/bin") } else { "/opt/homebrew/opt/ffmpeg-full/bin" }
+    let bin = if windows { std.path.join(target, "win/bin") }
+        else if std.sys.Fs.exists("$target/mac/bin")? {"$target/mac/bin"}
+        else { "/opt/homebrew/opt/ffmpeg-full/bin" }
     let path = std.sys.Env.var("PATH") ?? ""
     let env: Vec<str> = [if windows { "PATH=$bin;$path" } else { "PATH=$bin:$path" }, "NO_COLOR=1"]
     // Renderers do not need access to editor API credentials or inherited overrides.

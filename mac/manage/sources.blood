@@ -66,7 +66,7 @@ priv fn prepare(c:Context) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoE
     product(c,".engine","bloodshot.project_render.main",".engine/target/project_render")?
     // Unmodified Bloodshot dependency for variable-speed media playback.
     let _=execute(c,"$root/.engine","/usr/bin/clang",["-std=c23","-Wall","-Wextra","-Werror","-O3",
-        "scripts/project/varispeed.c","-lm","-o","target/project_varispeed"])?
+        "-mmacosx-version-min=15.0","scripts/project/varispeed.c","-lm","-o","target/project_varispeed"])?
     product(c,"library","library.main","dist/library")?
     run(c,"$root/dist/library",["--index"])?
     run(c,"$root/dist/library",["--check"])?

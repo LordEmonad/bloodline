@@ -1,0 +1,109 @@
+namespace manage
+
+// These are the only directories a preview update owns. User projects,
+// native films, modules, exports and editor state stay in the same place.
+priv fn components() -> Vec<str> {
+    [".engine",".native-engine",".tools","assets","dist","docs","library","mac","studio"]
+}
+
+priv fn inventory(root:str,name:str,mut entries:Vec<str>,depth:u64=0)
+    needs {std.sys.Fs} fails {std.sys.IoError} {
+    let path="$root/$name"
+    require(depth<64 && !name.contains("\n") && !name.contains("\r"),name)?
+    match std.sys.Fs.lstat(path)?.kind {
+        .Dir=>{
+            entries.push("dir $name")
+            for child in std.sys.Fs.list(path)? {
+                inventory(root,"$name/${child.name}",mut entries,depth+1)?
+            }
+        }
+        .File=>entries.push("${digest_file(path,134217728)?} $name")
+        _=>fail std.sys.io(.Invalid,path)
+    }
+}
+
+priv fn fingerprint(root:str) -> str needs {std.sys.Fs} fails {std.sys.IoError} {
+    let entries:Vec<str>=[]
+    for name in components() {inventory(root,name,mut entries)?}
+    entries.sort()
+    std.enc.hex_32(std.crypto.sha256(std.bytes.of_str(std.text.join(entries,"\n")).view_of()))
+}
+
+priv fn system_tool(exe:str,move args:Vec<str>) needs {std.sys.Process} fails {std.sys.IoError} {
+    let cmd=std.sys.command(exe)
+    cmd.args=move args
+    cmd.env=.Some(["PATH=/usr/bin:/bin:/usr/sbin:/sbin"])
+    cmd.stderr=.Inherit
+    let out=std.sys.Process.run_status(cmd)?
+    require(out.status is .Code {code:0},exe)?
+}
+
+priv fn verify_runtime(root:str,expected:str) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
+    let host="$root/.engine/target/bloodline"
+    require(digest_file(host,134217728)?==HOST_SHA,"Bloodshot host pin")?
+    system_tool("/usr/bin/codesign",["--verify","--strict",host.clone()])?
+    require(fingerprint(root)?==expected,"Installed runtime changed")?
+}
+
+priv fn refresh(base:str,root:str,resources:str,receipt:str,expected:str)
+    needs {std.sys.Fs,std.sys.Process,std.sys.Clock} fails {std.sys.IoError} {
+    let .Some(editor)=std.sys.Fs.try_lock_path("$root/.runtime/editor")? else {
+        fail std.sys.io(.Invalid,"Close the previous Bloodline window before updating.")
+    }
+    defer std.sys.Fs.Lock.release(move editor)
+    let .Some(worker)=std.sys.Fs.try_lock_path("$root/.runtime/worker")? else {
+        fail std.sys.io(.Invalid,"Wait for the previous worker to finish.")
+    }
+    defer std.sys.Fs.Lock.release(move worker)
+    let txn="$base/Update-${std.sys.Clock.now()}"
+    std.sys.Fs.create_dir_mode(txn,448)?
+    let fresh="$txn/Incoming"
+    let prior="$txn/Previous"
+    directory(fresh)?
+    directory(prior)?
+    system_tool("/usr/bin/ditto",["-x","-k","--norsrc","--noextattr","--noacl","$resources/Runtime.zip",fresh.clone()])?
+    verify_runtime(fresh,expected)?
+    // A failed or interrupted update never commits its receipt. Reopening
+    // replays the whole replacement and retains the prior files privately.
+    for name in components() {
+        if !absent("$root/$name")? {
+            require(std.sys.Fs.lstat("$root/$name")?.kind==.Dir,name)?
+            std.sys.Fs.rename("$root/$name","$prior/$name")?
+        }
+        std.sys.Fs.rename("$fresh/$name","$root/$name")?
+    }
+    for name in ["examples","native"] {
+        if absent("$root/$name")? {std.sys.Fs.rename("$fresh/$name","$root/$name")?}
+    }
+    write("$base/installed",receipt)?
+}
+
+priv fn install_preview(contents:str)
+    needs {std.sys.Fs,std.sys.Process,std.sys.Env,std.sys.Clock,std.sys.Stdio} fails {std.sys.IoError} {
+    let resources="$contents/Resources"
+    let receipt=read("$resources/Runtime.txt",160)?
+    let fields=receipt.split(" ")
+    require(fields.len()==2 && fields[1].len()==64,"Invalid preview receipt")?
+    let build=std.num.parse_u64(fields[0]) ?? 0
+    let home=std.sys.Env.var_non_empty("HOME") ?? ""
+    require(build>0 && home.starts_with("/") && !home.contains("\n"),"Missing user home or build")?
+    let library="${std.sys.Fs.resolve(home)?}/Library"
+    let support="$library/Application Support"
+    let base="$support/org.emonad.bloodline/Preview.noindex"
+    let root="$base/Bloodline"
+    for p in [library.clone(),support.clone(),parent(base),base.clone(),root.clone(),"$root/.runtime"] {directory(p)?}
+    let .Some(lock)=std.sys.Fs.try_lock_path("$base/install")? else {fail std.sys.io(.Invalid,"Install busy")}
+    defer std.sys.Fs.Lock.release(move lock)
+    let old=if absent("$base/installed")? {""} else {read("$base/installed",160)?}
+    if old!=receipt {
+        if !old.is_empty() {
+            let previous=std.num.parse_u64(old.split(" ")[0]) ?? 0
+            require(previous>0 && previous<=build,"Refusing to downgrade the preview workspace")?
+        }
+        refresh(base,root,resources,receipt,fields[1])?
+    } else {
+        verify_runtime(root,fields[1])?
+    }
+    let _=context(root)?
+    std.sys.Stdio.write_out(root)?
+}

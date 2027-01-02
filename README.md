@@ -104,6 +104,8 @@ The Mac alpha targets Apple silicon. Bloodline's own application, helpers, tests
 
 The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. The [Windows Studio preview](docs/Windows.md) has a smaller feature set.
 
+**Have the Mac preview DMG?** [Install with Finder](docs/mac-preview.md). The app includes its media tools. This preview uses an ad hoc signature and has no Apple notarization. The Homebrew and Git steps below apply to building from source.
+
 ## Build from a fresh checkout
 
 Use an Apple silicon Mac with Xcode and the command line tools, Git and Homebrew. Development verification used macOS 26.5.2, Xcode 26.3 (17C529), the macOS 26.5 SDK and FFmpeg 9. The pinned renderer also requires the matching libLLVM 19.1.5 code generator, linker and SDK. [Check your toolchain](docs/mac-tools.md#renderer-toolchain) before building. Install `brew install ffmpeg-full` if needed. Several media tools use `/opt/homebrew/opt/ffmpeg-full/bin` directly. Allow several GB for tools, compiler caches and exports.
