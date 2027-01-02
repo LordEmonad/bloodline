@@ -137,7 +137,7 @@ pub fn main() -> u8 {
             return 0
         }
         if !enter_root() {
-            let error="Could not locate Bloodline assets. Keep the editor and its runtime folder together."
+            let error="Bloodline could not verify or open its workspace. Quit any other copy, check free space and reopen the complete app. Your projects are separate from the app."
             if args.is_empty() {alert_user(error)} else {std.sys.Stdio.eprintln(error)}
             return 3
         }

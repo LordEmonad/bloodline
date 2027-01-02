@@ -95,7 +95,9 @@ For films written in Blood, [Bloodshot’s shared audio workflow](https://github
 
 The Mac alpha targets Apple silicon. Bloodline's own application, helpers, tests and build tools are written in Blood. The build also uses the Blood toolchain, two pinned Bloodshot checkouts, the upstream variable-speed C helper, Apple frameworks and FFmpeg. See [credits and scope](NOTICE.md).
 
-The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. The [Windows Studio preview](docs/Windows.md) has a smaller feature set. Standalone signed distribution is outside this alpha.
+The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. The [Windows Studio preview](docs/Windows.md) has a smaller feature set.
+
+**Have the Mac preview DMG?** [Install with Finder](docs/mac-preview.md). The app includes its media tools. This preview uses an ad hoc signature and has no Apple notarization. The Homebrew and Git steps below apply to building from source.
 
 ## Build from a fresh checkout
 

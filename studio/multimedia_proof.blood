@@ -52,6 +52,7 @@ priv fn save(mut s:studio.Studio,mut sh:ui.Window,op:str,ext:str) -> str
 priv fn decode(tool:str,move args:Vec<str>) -> str
     needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
     let exe=if std.os.target() is .Windows {".engine/target/win/bin/$tool.exe"}
+        else if std.sys.Fs.exists(".engine/target/mac/bin")? {".engine/target/mac/bin/$tool"}
         else {"/opt/homebrew/opt/ffmpeg-full/bin/$tool"}
     let cmd=std.sys.command(std.sys.Fs.resolve(exe)?)
     cmd.args=move args

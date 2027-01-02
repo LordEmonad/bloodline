@@ -69,7 +69,9 @@ priv fn runtime(id: u64) -> Runtime needs { std.sys.Env, std.sys.Fs } fails { st
     let root = std.sys.Fs.resolve(".engine")?
     let target = std.path.join(root, "target")
     let windows = std.os.target() is .Windows
-    let bin = if windows { std.path.join(target, "win/bin") } else { "/opt/homebrew/opt/ffmpeg-full/bin" }
+    let bin = if windows { std.path.join(target, "win/bin") }
+        else if std.sys.Fs.exists("$target/mac/bin")? {"$target/mac/bin"}
+        else { "/opt/homebrew/opt/ffmpeg-full/bin" }
     let dir = std.sys.Fs.resolve(".runtime/media-$id")?
     let render = project_binary("project_render")
     let speed = project_binary("project_varispeed")
@@ -89,7 +91,8 @@ priv fn runtime(id: u64) -> Runtime needs { std.sys.Env, std.sys.Fs } fails { st
         let path = std.path.join(target, project_binary(tool))
         if !std.sys.Fs.exists(path)? { fail std.sys.io(.NotFound, "Missing $path. Run setup tools first.") }
     }
-    let review = review_ready(target)
+    // The optional private review binary and its codec pins are a different build.
+    let review = !bin.ends_with("/mac/bin") && review_ready(target)
     Runtime { review, root: move root, target: move target, env: move env, dir: move dir, id }
 }
 

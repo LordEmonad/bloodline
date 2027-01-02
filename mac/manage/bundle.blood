@@ -2,9 +2,14 @@ namespace manage
 
 // Private sibling layout required by studio.enter_root. This command
 // never updates an existing app, a launcher, or Launch Services.
-priv fn bundle(c:Context) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
+priv fn bundle(c:Context,standalone:bool=false) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoError} {
     let root=c.root
-    let app="${parent(root)}/Bloodline.app"
+    let disk="${parent(root)}/Image.noindex"
+    if standalone {
+        pins(c)?
+        std.sys.Fs.create_dir_mode(disk,448)?
+    }
+    let app=if standalone {"$disk/Bloodline.app"} else {"${parent(root)}/Bloodline.app"}
     require(absent(app)?,app)?
     let version=execute(c,root,"$root/Bloodline",["--version"],true)?
     let fields=version.trim().split(" ")
@@ -15,7 +20,9 @@ priv fn bundle(c:Context) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoEr
     regular("$root/assets/bloodline.png")?
     for helper in ["worker","mediakit","agent","native"] {regular("$root/dist/$helper")?}
     let marker="$root/.shared-profile"
-    if absent(marker)? {write(marker,root)?} else {require(read(marker)?==root,marker)?}
+    if !standalone {
+        if absent(marker)? {write(marker,root)?} else {require(read(marker)?==root,marker)?}
+    }
     let contents="$app/Contents"
     let resources="$contents/Resources"
     for dir in [app.clone(),contents.clone(),"$contents/MacOS",resources.clone()] {std.sys.Fs.create_dir_mode(dir,448)?}
@@ -28,19 +35,25 @@ priv fn bundle(c:Context) needs {std.sys.Fs,std.sys.Process} fails {std.sys.IoEr
     run(c,"/bin/cp",["$root/docs/Blood-Sound.csv","$license_dir/Blood-Sound.csv"])?
     let plist="$contents/Info.plist"
     run(c,"/usr/bin/plutil",["-create","xml1",plist.clone()])?
-    for pair in [("CFBundleExecutable","Bloodline"),("CFBundleName","Bloodline"),("CFBundleIdentifier","org.emonad.bloodline"),
+    let identifier=if standalone {"org.emonad.bloodline.preview"} else {"org.emonad.bloodline"}
+    for pair in [("CFBundleExecutable","Bloodline"),("CFBundleName","Bloodline"),("CFBundleIdentifier",identifier),
         ("CFBundlePackageType","APPL"),("CFBundleVersion",number.clone()),("CFBundleShortVersionString",fields[1].clone()),
         ("NSHumanReadableCopyright","Copyright © 2026 The Emonad Foundation"),
         ("CFBundleIconFile","Bloodline.icns"),("BLOOD_THREADS","8")] {
         run(c,"/usr/bin/plutil",["-insert",pair.0.clone(),"-string",pair.1.clone(),plist.clone()])?
     }
     run(c,"/usr/bin/plutil",["-insert","NSHighResolutionCapable","-bool","true",plist.clone()])?
-    run(c,"/usr/bin/plutil",["-insert","LSEnvironment","-dictionary",plist.clone()])?
-    run(c,"/usr/bin/plutil",["-insert","LSEnvironment.PATH","-string",SEARCH,plist.clone()])?
-    for key in ["HOME","TMPDIR","CFFIXED_USER_HOME","XDG_CACHE_HOME","XDG_CONFIG_HOME","BLOOD_CACHE_DIR","BLOODSHOT_METAL_CACHE","CLANG_MODULE_CACHE_PATH"] {
-        for item in c.env {
-            if item.starts_with("$key=") {
-                run(c,"/usr/bin/plutil",["-insert","LSEnvironment.$key","-string",item[key.len()+1..item.len()].clone(),plist.clone()])?
+    if standalone {
+        run(c,"/usr/bin/plutil",["-insert","LSMinimumSystemVersion","-string","15.0",plist.clone()])?
+        package_preview(c,contents,number)?
+    } else {
+        run(c,"/usr/bin/plutil",["-insert","LSEnvironment","-dictionary",plist.clone()])?
+        run(c,"/usr/bin/plutil",["-insert","LSEnvironment.PATH","-string",SEARCH,plist.clone()])?
+        for key in ["HOME","TMPDIR","CFFIXED_USER_HOME","XDG_CACHE_HOME","XDG_CONFIG_HOME","BLOOD_CACHE_DIR","BLOODSHOT_METAL_CACHE","CLANG_MODULE_CACHE_PATH"] {
+            for item in c.env {
+                if item.starts_with("$key=") {
+                    run(c,"/usr/bin/plutil",["-insert","LSEnvironment.$key","-string",item[key.len()+1..item.len()].clone(),plist.clone()])?
+                }
             }
         }
     }
