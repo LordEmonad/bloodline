@@ -1,6 +1,8 @@
 name: Windows Studio preview
 
 on:
+  push:
+    branches: [codex/desktop-install]
   pull_request:
   workflow_dispatch:
 
@@ -13,6 +15,7 @@ concurrency:
 
 jobs:
   studio:
+    if: github.event_name != 'push'
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
@@ -78,3 +81,64 @@ jobs:
             popd
           )
           git diff --exit-code
+  desktop:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/desktop-install'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Verify candidate installer from private release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/LordEmonad/bloodline/releases/assets/986929228 -H 'Accept: application/octet-stream' > Bloodline-Setup.exe
+          if ($LASTEXITCODE -or (Get-FileHash Bloodline-Setup.exe).Hash -ne '30f4fc7acb4e06edd395fac7da8621dc2127f7b751bb77428e3a3b553e46585e') {throw 'Downloaded installer differs'}
+      - name: Install twice and check local data, shortcuts, real UI, renderer and library
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir="$env:LOCALAPPDATA\Programs\Bloodline"
+          $setup="$pwd\Bloodline-Setup.exe"
+          $app="$dir\Bloodline.exe"
+          $log="$env:RUNNER_TEMP\bloodline-install.log"
+          if (Test-Path $dir) {throw 'Expected clean account'}
+          function Install-DesktopPreview {
+            $install = Start-Process -FilePath $setup -WindowStyle Hidden -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /LOG=`"$log`"" -Wait -PassThru
+            if ($install.ExitCode) {
+              Get-Content $log -Tail 35 | ForEach-Object { $_ -replace 'https?://\S+','[download]' }
+              throw "Setup $($install.ExitCode)"
+            }
+            if (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Bloodline.lnk")) {throw 'Missing Start entry'}
+            if (!(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Bloodline.lnk")) {throw 'Missing desktop shortcut'}
+            if (Test-Path "$dir\START.md") {throw 'Private instructions included'}
+            Invoke-Item -LiteralPath $app
+            Start-Sleep 12
+            $p=Get-Process -Name Bloodline | Where-Object Path -eq $app
+            if (!$p -or !$p.MainWindowHandle -or !$p.Responding) {throw 'Studio window'}
+            if (!$p.CloseMainWindow() -or !$p.WaitForExit(20000)) {throw 'Close Studio'}
+            Start-Sleep 5
+          }
+          Install-DesktopPreview
+          Push-Location $dir
+          & .\dist\library.exe --check
+          if ($LASTEXITCODE) {throw 'Library'}
+          Pop-Location
+          Push-Location "$dir\.engine"
+          $env:Path="$pwd\target\win\bin;$env:Path"
+          $env:BLOODSHOT_TRACE="cpu"
+          $env:BLOODSHOT_NATIVE_ROOT=$pwd
+          & .\target\bloodline.exe --size 320x180 --still "$env:RUNNER_TEMP\test.png" --at f0
+          if ($LASTEXITCODE) {throw 'Renderer'}
+          & .\target\win\bin\ffmpeg.exe -nostdin -v error -xerror -i "$env:RUNNER_TEMP\test.png" -f null -
+          if ($LASTEXITCODE) {throw 'Decoder'}
+          Pop-Location
+          $sample="$dir\projects\Into the Quiet\project.blood"
+          if (!(Test-Path $sample)) {throw 'Missing demo'}
+          Add-Content $sample '// user marker'
+          $files=@("$dir\exports\my-film.test","$dir\projects\user.test","$dir\.runtime\preference.test")
+          foreach ($f in $files) {Set-Content $f keep}
+          Install-DesktopPreview
+          if (!(Select-String 'user marker' $sample)) {throw 'Sample edit lost'}
+          foreach ($f in $files) {if ((Get-Content $f) -ne 'keep') {throw 'User data changed'}}
