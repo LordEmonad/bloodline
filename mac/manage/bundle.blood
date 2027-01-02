@@ -26,7 +26,14 @@ priv fn bundle(c:Context,standalone:bool=false) needs {std.sys.Fs,std.sys.Proces
     let contents="$app/Contents"
     let resources="$contents/Resources"
     for dir in [app.clone(),contents.clone(),"$contents/MacOS",resources.clone()] {std.sys.Fs.create_dir_mode(dir,448)?}
-    run(c,"/bin/cp",["$root/Bloodline","$contents/MacOS/Bloodline"])?
+    if standalone {
+        // Audio synthesis runs inside Studio. Optimize the shipping editor
+        // independently of the developer executable and the pinned host.
+        compiler(c,"studio",["build","studio.main","--release","-o","$contents/MacOS/Bloodline"])?
+        require(execute(c,root,"$contents/MacOS/Bloodline",["--version"],true)?==version,"Preview version mismatch")?
+    } else {
+        run(c,"/bin/cp",["$root/Bloodline","$contents/MacOS/Bloodline"])?
+    }
     let license_dir="$resources/BloodSound"
     std.sys.Fs.create_dir_mode(license_dir,448)?
     for file in ["LICENSE","THIRD-PARTY-NOTICES.md"] {

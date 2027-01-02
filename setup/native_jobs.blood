@@ -74,10 +74,11 @@ priv fn check_build(slug: str, copy: str)
         "Source or executable changed. Review the film and build it again.")?
 }
 
-priv fn environment(cwd: str, mode: str) -> Vec<str> needs { std.sys.Env } {
+priv fn environment(cwd: str, mode: str) -> Vec<str> needs { std.sys.Env, std.sys.Fs } {
     let path = std.sys.Env.var("PATH") ?? ""
     let search=if std.os.target() is .Windows {"$cwd\\..\\.engine\\target\\win\\bin;$path"}
-        else {"$cwd/../.engine/target/mac/bin:$path"}
+        else if folder(".engine/target/mac/bin") {"$cwd/../.engine/target/mac/bin:$path"}
+        else {path.clone()}
     let env: Vec<str> = ["PATH=$search", "NO_COLOR=1"]
     for key in ["HOME","TMPDIR","LANG","SystemRoot","WINDIR","TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA",
                 "ProgramData","ProgramFiles","ProgramFiles(x86)","COMSPEC","PATHEXT",

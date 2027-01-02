@@ -77,7 +77,7 @@ test "native job requires positive frame count, CLEAN and zero findings" {
 }
 
 test "native job excludes credentials and inherited trace overrides from child environment" {
-    provide {std.sys.Env.Test} {
+    provide {std.sys.Env.Test,std.sys.MemFs} {
         std.sys.Env.Test.set("BLOODSHOT_TRACE","forced")
         std.sys.Env.Test.set("OPENAI_API_KEY","mock-key")
         std.sys.Env.Test.set("PATH","host")
@@ -90,6 +90,13 @@ test "native job excludes credentials and inherited trace overrides from child e
         assert env.contains("BLOODSHOT_TRACE=auto")
         assert !env.contains("BLOODSHOT_TRACE=forced")
         assert !env.contains("OPENAI_API_KEY=mock-key")
+        if std.os.target() is .MacOs {
+            std.sys.Fs.make_dir_all(".engine/target/mac/bin")?
+            let packaged=environment("/test/.native-engine","auto")
+            assert packaged.contains("PATH=/test/.native-engine/../.engine/target/mac/bin:host")
+            assert !packaged.contains("OPENAI_API_KEY=mock-key")
+            assert !packaged.contains("BLOODSHOT_TRACE=forced")
+        }
     }
 }
 
