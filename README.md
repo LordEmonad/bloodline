@@ -1,23 +1,30 @@
-<p align="center"><img src="assets/bloodline.png" width="48" alt=""></p>
+<p align="center"><img src="assets/film/mark.png" width="62" alt=""></p>
 
 <h1 align="center">Bloodline</h1>
 
-<p align="center"><strong>Light a scene, animate it and cut it into your film.</strong><br>
-Written in <strong>Blood</strong> by The Emonad Foundation · Local rendering with <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a></p>
+<p align="center"><strong>Light a scene. Cut a film. Export it on your computer.</strong><br>
+A film studio written in <a href="https://github.com/anomalyco/blood">Blood</a> by The Emonad Foundation.</p>
 
 <p align="center">
-  <a href="docs/Windows.md"><img src="docs/build-windows.svg" width="268" alt="Build for Windows x64 (source preview)"></a>
-  <a href="#build-from-a-fresh-checkout"><img src="docs/build-mac.svg" width="268" alt="Build for Mac with Apple silicon (source alpha)"></a>
+  <a href="https://github.com/LordEmonad/bloodline/releases/download/windows-0.9.4-preview.1/Bloodline-Setup.exe"><img src="https://raw.githubusercontent.com/LordEmonad/bloodline/d17213d1f664b7c5f4b33444d20b87a35cba8816/docs/download-windows.svg" width="268" alt="Download for Windows x64 (preview EXE)"></a>
+  <a href="https://github.com/LordEmonad/bloodline/releases/download/mac-0.9.4-preview.1/Bloodline-0.9.4-preview.1-macOS-arm64.dmg"><img src="https://raw.githubusercontent.com/LordEmonad/bloodline/d17213d1f664b7c5f4b33444d20b87a35cba8816/docs/download-mac.svg" width="268" alt="Download for Apple silicon, macOS 15+ (preview DMG)"></a>
 </p>
 
 <p align="center">
-  <a href="docs/Windows.md#preview-scope">Windows limits</a> &nbsp;·&nbsp;
-  <a href="#example-films">Example films</a> &nbsp;·&nbsp;
-  <a href="#make-a-first-cut">Make a first cut</a> &nbsp;·&nbsp;
-  <a href="LICENSE">MIT license</a>
+  <a href="https://foundation.emonad.lol/bloodline/">Install and update</a> &nbsp;·&nbsp;
+  <a href="https://github.com/LordEmonad/bloodline/blob/windows-0.9.4-preview.1/docs/Desktop-Windows.md">Windows guide</a> &nbsp;·&nbsp;
+  <a href="https://github.com/LordEmonad/bloodline/blob/mac-0.9.4-preview.1/docs/mac-preview.md">Mac guide</a> &nbsp;·&nbsp;
+  <a href="https://github.com/LordEmonad/bloodline/releases">Releases and checksums</a>
 </p>
 
-Both buttons open source build guides. There are no public installers for this version.
+**Desktop previews** · Quit Bloodline before updating. Back up your projects and keep earlier source builds separate.
+
+- **Windows 10 (2004+) or 11, x64** · Open **Bloodline-Setup.exe** and choose **Install**. Stay online while setup downloads and verifies FFmpeg. Launch from Start or the desktop. The installer is unsigned.
+- **Mac with Apple silicon, macOS 15+** · Open the disk image, drag **Bloodline** to Applications and eject the disk. Open the installed app. For this locally signed, unnotarized preview, see [Mac first-open help](https://foundation.emonad.lol/bloodline/#mac).
+
+Studio and Media work locally. [Bloodshot](https://github.com/anomalyco/bloodshot) renders the frames. Compiling new Native Film programs requires Apple developer tools on Mac or a source checkout on Windows.
+
+[Build on Apple silicon](#build-from-a-fresh-checkout) · [Explore the example films](#example-films) · [Make a first cut](#make-a-first-cut) · [MIT license](LICENSE)
 
 > [!WARNING]
 > **Bloodline is in early development.** Expect bugs and possible changes to the project format. Work on copies, keep separate backups of your projects and original media, and check the full export before delivery.
@@ -95,7 +102,7 @@ For films written in Blood, [Bloodshot’s shared audio workflow](https://github
 
 The Mac alpha targets Apple silicon. Bloodline's own application, helpers, tests and build tools are written in Blood. The build also uses the Blood toolchain, two pinned Bloodshot checkouts, the upstream variable-speed C helper, Apple frameworks and FFmpeg. See [credits and scope](NOTICE.md).
 
-The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. The [Windows Studio preview](docs/Windows.md) has a smaller feature set. Standalone signed distribution is outside this alpha.
+The supported path is local editing, preview, project recovery, Native Film and export. No AI account or second computer is needed. The Director's online providers require a separately installed compatible OpenCode client at `mac/runtime/bin/opencode` and your own credentials. This checkout omits PC pairing, development-only capture and plate services, private sound banks and production footage. The offline coordinator rehearsal requires the private Premiere cut and its exact media manifest. The [Windows Studio preview](docs/Windows.md) has a smaller feature set.
 
 ## Build from a fresh checkout
 
